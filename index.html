@@ -258,7 +258,10 @@
 
   /* riwayat bentuk buku */
   .rw{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:clip}   /* clip (bukan hidden) supaya header tabel bisa sticky */
-  .rw-head{padding:9px 12px;font-weight:700}
+  .rw-head{padding:7px 12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .rw-pdf{display:flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;color:var(--brand);border-radius:7px;
+    padding:4px 8px;font:inherit;font-weight:700;cursor:pointer}
+  .rw-pdf:hover{background:var(--brand-soft)}
   .chev{width:16px;height:16px;color:var(--muted);transition:transform .2s}
   .chev.up{transform:rotate(180deg)}
   .rw-filter{display:flex;gap:6px;align-items:center;padding:0 12px 8px}
@@ -285,6 +288,8 @@
   .cf-detail{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:11px;color:var(--muted);line-height:1.55}
   .cf-detail b{color:var(--ink);font-size:11px}
   .cf-detail .amt{font-weight:700;font-size:11px}
+  .cf-edit{flex:none;width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+  .cf-edit[hidden]{display:none}
   .cf-note{font-size:11px;color:var(--muted);margin:10px 0 14px}
   .btn.danger{background:var(--out)}
   .toast{position:absolute;left:16px;right:16px;bottom:58px;background:var(--ink);color:#fff;padding:11px 14px;border-radius:12px;
@@ -368,6 +373,7 @@
         <div class="cf-detail" id="cfDetail"></div>
         <p class="cf-note" id="cfNote">Transaksi yang dihapus tidak bisa dikembalikan dan saldo akan dihitung ulang.</p>
         <div class="entry-foot">
+          <button type="button" class="btn ghost sm cf-edit" id="cfEdit" title="Edit" aria-label="Edit transaksi" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button>
           <button type="button" class="btn ghost sm" id="cfNo">Batal</button>
           <button type="button" class="btn sm danger" id="cfYes">Hapus</button>
         </div>
@@ -496,16 +502,31 @@ function simpanBon(){
 addEventListener('keydown', e=>{ if(e.key==='Escape' && $('bonPop').classList.contains('open')) tutupBon(); });
 
 // ---------- Pop-up Transaksi baru (Buku Kas) ----------
-const formPop = () => current!=='nota' ? entryForm(state.kas)
+const formPop = () => current!=='nota' ? entryForm(state.txEdit ? 'e:'+state.kas : state.kas)
   : state.notaTipe==='burhan' ? burhanForm() : state.notaTipe==='custom' ? notaForm() : notaPilih();
 function bukaPop(){
-  state.notaTipe = null;            // di halaman Nota, + selalu mulai dari pilihan jenis nota
+  state.notaTipe = null;
+  state.txEdit = null;              // + selalu membuka "Transaksi baru", bukan sisa mode edit            // di halaman Nota, + selalu mulai dari pilihan jenis nota
   if(state.notaEdit) bersihkanNotaEdit();   // sisa isian dari mode edit tidak ikut ke nota baru
   $('popBody').innerHTML = formPop();
   $('entryPop').classList.add('open');
   setTimeout(()=>$('popBody').querySelector('[data-f="ket"]')?.focus(), 50);
 }
-function tutupPop(){ $('entryPop').classList.remove('open'); }   // isian tetap tersimpan sebagai draft
+function tutupPop(){
+  $('entryPop').classList.remove('open');
+  if(state.txEdit){ delete state.draft['e:'+state.kas]; state.txEdit = null; }   // batal edit = buang isian edit
+}
+// Edit transaksi: form yang sama dengan Transaksi baru, 1 baris, draft terpisah 'e:<kas>'
+function editTx(id){
+  const t = tx.find(x=>x.id===id); if(!t) return;
+  state.notaTipe = null; state.txEdit = id;
+  const k = 'e:'+t.kas;
+  state.draft[k] = [{ket:t.ket||t.kat||'', masuk:t.jenis==='masuk'?angkaID(t.nominal):'', keluar:t.jenis==='keluar'?angkaID(t.nominal):''}];
+  state.tgl[k] = t.tgl;
+  $('popBody').innerHTML = entryForm(k);
+  $('entryPop').classList.add('open');
+  setTimeout(()=>$('popBody').querySelector('[data-f="ket"]')?.focus(), 50);
+}   // isian tetap tersimpan sebagai draft
 
 // ---------- Riwayat bentuk buku ----------
 // Selalu tampil. Filter tanggal kosong = semua tanggal.
@@ -515,7 +536,9 @@ const angkaID = n => n ? Math.round(n).toLocaleString('id-ID') : '';
 const sortAsc = list => [...list].sort((a,b)=>a.tgl.localeCompare(b.tgl)||a.id-b.id);
 
 function riwayat(list){
-  const head = `<div class="rw-head">Riwayat (${list.length})</div>`;
+  const head = `<div class="rw-head"><span>Riwayat (${list.length})</span>
+    <button type="button" class="rw-pdf" onclick="tanyaEksporPdf()" aria-label="Ekspor riwayat ke PDF">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3 3 3-3"/></svg>PDF</button></div>`;
 
   const rows = sortAsc(list.filter(t=>(!state.dari || t.tgl>=state.dari) && (!state.sampai || t.tgl<=state.sampai)));
   const {masuk, keluar} = totals(rows);
@@ -1009,6 +1032,108 @@ function simpanUser(){
 }
 addEventListener('keydown', e=>{ if(e.key==='Escape' && $('userPop').classList.contains('open')) tutupUser(); });
 
+// ---------- Ekspor riwayat ke PDF ----------
+// Isi PDF = yang tampil di tabel: kas yang dipilih + filter tanggal yang aktif.
+function dataRiwayatAktif(){
+  const rows = sortAsc(tx.filter(t=>t.kas===state.kas && (!state.dari || t.tgl>=state.dari) && (!state.sampai || t.tgl<=state.sampai)));
+  const periode = state.dari || state.sampai
+    ? `${state.dari ? tglPanjang(state.dari) : 'awal'} s/d ${state.sampai ? tglPanjang(state.sampai) : 'sekarang'}` : 'Semua tanggal';
+  return {rows, periode, ...totals(rows)};
+}
+function tanyaEksporPdf(){
+  const {rows, periode, masuk, keluar} = dataRiwayatAktif();
+  if(!rows.length) return toast('Tidak ada transaksi untuk diekspor.');
+  konfirmasi('Ekspor riwayat ke PDF?',
+    `<b>${esc(namaKas(state.kas))}</b> · ${esc(periode)}<br>${rows.length} transaksi<br>
+     <span class="amt in">+${rp(masuk)}</span> &nbsp; <span class="amt out">−${rp(keluar)}</span>`,
+    'File PDF akan diunduh ke HP.',
+    eksporPdf, {ya:'Ekspor PDF', bahaya:false});
+}
+function eksporPdf(){
+  const d = dataRiwayatAktif(), sekarang = new Date();
+  const nama = `Riwayat-${namaKas(state.kas).replace(/[^\w-]+/g,'')}-${pad2(sekarang.getDate())}-${pad2(sekarang.getMonth()+1)}-${sekarang.getFullYear()}.pdf`;
+  unduhBerkas(pdfRiwayat(d, sekarang), nama, `PDF diunduh: ${nama}`);
+}
+
+// Penulis PDF mini (tanpa library): A4, huruf Helvetica bawaan PDF, tabel bergaris, banyak halaman.
+function pdfRiwayat({rows, periode, masuk, keluar}, waktu){
+  const W = 595, H = 842, M = 40, ROW = 18;
+  const cols = [ {t:'No', w:26, a:'c'}, {t:'Tanggal', w:62, a:'c'}, {t:'Keterangan', w:239, a:'l'},
+                 {t:'Masuk', w:94, a:'r'}, {t:'Keluar', w:94, a:'r'} ];
+  let x = M; cols.forEach(c=>{ c.x = x; x += c.w; });
+  // Lebar huruf Helvetica (per 1000) untuk rata kanan/tengah; huruf lain pakai rata-rata 556
+  const LB = {' ':278,'.':278,',':278,'-':333,'/':278,'(':333,')':333,':':278,'R':722,'p':556,'N':722,'o':556,'T':611,'a':556,'n':556,'g':556,'l':222,'i':222,'K':667,'e':556,'t':278,'r':333,'u':556,'s':500,'k':500,'M':833,'J':500,'m':833,'h':556,'S':667,'d':556};
+  const lebar = (s, pt, tebal) => [...s].reduce((a,c)=>a + (LB[c] ?? 556), 0) * pt / 1000 * (tebal ? 1.06 : 1);
+  const aman = s => String(s).replace(/[^\x20-\x7e\xa0-\xff]/g, '?').replace(/[\\()]/g, m=>'\\'+m);
+  const potong = (s, maks, pt) => { s = String(s); if(lebar(s,pt) <= maks) return s;
+    while(s.length && lebar(s+'...',pt) > maks) s = s.slice(0,-1); return s+'...'; };
+
+  const halaman = []; let ops = [], y = 0;
+  const teks = (s, x, y, pt=9, tebal=false, warna='0.11 0.14 0.19') =>
+    ops.push(`BT ${warna} rg /${tebal?'F2':'F1'} ${pt} Tf ${x.toFixed(2)} ${y.toFixed(2)} Td (${aman(s)}) Tj ET`);
+  const sel = (c, s, y, pt=9, tebal=false, warna) => {
+    const w = lebar(s, pt, tebal), tx = c.a==='r' ? c.x+c.w-5-w : c.a==='c' ? c.x+(c.w-w)/2 : c.x+5;
+    teks(s, tx, y, pt, tebal, warna);
+  };
+  const kotak = (x, y, w, h, isi) => ops.push(`${isi} rg ${x} ${y} ${w} ${h} re f`);
+  const garis = (y) => ops.push(`0.85 0.88 0.9 RG 0.5 w ${M} ${y} m ${W-M} ${y} l S`);
+  const kepalaTabel = () => {
+    kotak(M, y-ROW+5, W-2*M, ROW, '0.06 0.46 0.43');
+    cols.forEach(c=>sel(c, c.t, y-8, 9, true, '1 1 1')); y -= ROW;
+  };
+  const halamanBaru = () => {
+    if(ops.length) halaman.push(ops);
+    ops = []; y = H - M;
+    if(!halaman.length){   // kop hanya di halaman pertama
+      teks('Buku Kas - Kentang', M, y-6, 16, true, '0.06 0.46 0.43'); y -= 26;
+      teks(`Riwayat ${namaKas(state.kas)}`, M, y, 11, true); y -= 15;
+      teks(`Periode: ${periode}`, M, y, 9); y -= 12;
+      teks(`Dicetak: ${tglPanjang(waktu.toISOString().slice(0,10))} ${pad2(waktu.getHours())}.${pad2(waktu.getMinutes())}`, M, y, 9, false, '0.42 0.46 0.52'); y -= 16;
+    }
+    kepalaTabel();
+  };
+  halamanBaru();
+  rows.forEach((t, i)=>{
+    if(y - ROW < M + 40) halamanBaru();
+    if(i % 2) kotak(M, y-ROW+5, W-2*M, ROW, '0.96 0.97 0.98');
+    const by = y - 8;
+    sel(cols[0], String(i+1), by); sel(cols[1], tglPanjang(t.tgl), by);
+    sel(cols[2], potong(t.ket||t.kat||'', cols[2].w-10, 9), by);
+    if(t.jenis==='masuk') sel(cols[3], angkaID(t.nominal), by, 9, false, '0.08 0.5 0.24');
+    else sel(cols[4], angkaID(t.nominal), by, 9, false, '0.76 0.25 0.05');
+    garis(y-ROW+5); y -= ROW;
+  });
+  if(y - ROW*3 < M + 20) halamanBaru();
+  kotak(M, y-ROW+5, W-2*M, ROW, '0.93 0.95 0.96');
+  sel({x:M, w:cols[0].w+cols[1].w+cols[2].w, a:'l'}, 'Jumlah', y-8, 9, true);
+  sel(cols[3], angkaID(masuk)||'0', y-8, 9, true, '0.08 0.5 0.24');
+  sel(cols[4], angkaID(keluar)||'0', y-8, 9, true, '0.76 0.25 0.05'); y -= ROW;
+  sel({x:M, w:cols[0].w+cols[1].w+cols[2].w, a:'l'}, 'Saldo (masuk - keluar)', y-8, 9, true);
+  sel({x:cols[3].x, w:cols[3].w+cols[4].w, a:'r'}, rp(masuk-keluar), y-8, 10, true);
+  halaman.push(ops);
+
+  // Rakit objek PDF: 1 katalog, 2 daftar halaman, 3-4 huruf, lalu (isi + halaman) per halaman
+  const obj = [];
+  obj[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  obj[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  obj[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  const kids = [];
+  halaman.forEach((o, i)=>{
+    o.push(`BT 0.42 0.46 0.52 rg /F1 8 Tf ${W-M-60} 24 Td (Halaman ${i+1} / ${halaman.length}) Tj ET`);
+    const isi = o.join('\n'), ni = 5 + i*2, np = ni + 1;
+    obj[ni] = `<< /Length ${isi.length} >>\nstream\n${isi}\nendstream`;
+    obj[np] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${ni} 0 R >>`;
+    kids.push(`${np} 0 R`);
+  });
+  obj[2] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+  let out = '%PDF-1.4\n', xref = [];
+  for(let n=1; n<obj.length; n++){ xref[n] = out.length; out += `${n} 0 obj\n${obj[n]}\nendobj\n`; }
+  const posXref = out.length;
+  out += `xref\n0 ${obj.length}\n0000000000 65535 f \n` + xref.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
+  out += `trailer\n<< /Size ${obj.length} /Root 1 0 R >>\nstartxref\n${posXref}\n%%EOF`;
+  return new Blob([Uint8Array.from(out, c=>c.charCodeAt(0) & 255)], {type:'application/pdf'});
+}
+
 function renderKasBesar(){
   const posLama = document.querySelector('.rw-scroll')?.scrollTop || 0;
   const list = tx.filter(t=>t.kas===state.kas);
@@ -1023,7 +1148,7 @@ function renderKasBesar(){
 }
 
 // ---------- Pengaturan ----------
-const VERSI = '1.0.5';   // naikkan bersama version.json setiap rilis
+const VERSI = '1.0.7';   // naikkan bersama version.json setiap rilis
 // Aplikasi asli dibuka dari GitHub Pages; di luar itu (claude.ai, file lokal) dianggap pratinjau
 const PAGES_URL = 'https://burhanclaude2314-art.github.io/buku-kas-kentang/';
 const APP_ASLI = location.href.startsWith(PAGES_URL);
@@ -1194,8 +1319,9 @@ const draftOf = kas => state.draft[kas] ??= Array.from({length:BARIS_AWAL}, bari
 const angka = s => Number(String(s).replace(/\D/g,''));
 
 function entryForm(kas){
+  const edit = kas.startsWith('e:');
   return `<div class="entry" data-kas="${kas}">
-    <div class="entry-head"><h3>Transaksi baru</h3>${dateField('tgl:'+kas, 'Tanggal transaksi')}</div>
+    <div class="entry-head"><h3>${edit ? 'Edit transaksi' : 'Transaksi baru'}</h3>${dateField('tgl:'+kas, 'Tanggal transaksi')}</div>
     <div class="erow ehead"><span>Keterangan</span><span class="in">Masuk</span><span class="out">Keluar</span><span></span></div>
     ${draftOf(kas).map((r,i)=>`<div class="erow" data-i="${i}">
       <input data-f="ket" value="${esc(r.ket)}" aria-label="Keterangan baris ${i+1}">
@@ -1205,8 +1331,8 @@ function entryForm(kas){
     </div>`).join('')}
     <div class="err" id="entryErr"></div>
     <div class="entry-foot">
-      <button type="button" class="btn ghost sm" data-act="tambah-baris">+ Tambah baris</button>
-      <button type="button" class="btn sm" data-act="simpan">Simpan</button>
+      ${edit ? '<span></span>' : '<button type="button" class="btn ghost sm" data-act="tambah-baris">+ Tambah baris</button>'}
+      <button type="button" class="btn sm" data-act="simpan">${edit ? 'Simpan perubahan' : 'Simpan'}</button>
     </div></div>`;
 }
 
@@ -1229,6 +1355,7 @@ $('device').addEventListener('click', e=>{
 });
 
 function simpanBaris(kas){
+  if(kas.startsWith('e:')) return simpanEdit(kas);
   const rows = draftOf(kas), err = m => { $('entryErr').textContent = m; };
   const terisi = rows.map((r,i)=>({...r, no:i+1})).filter(r=>r.ket.trim() || r.masuk || r.keluar);
   if(!terisi.length) return err('Isi minimal satu baris.');
@@ -1250,12 +1377,31 @@ function simpanBaris(kas){
   toast(`${baru.length} transaksi tersimpan`); route();
 }
 
+function simpanEdit(k){
+  const t = tx.find(x=>x.id===state.txEdit), err = m => { $('entryErr').textContent = m; };
+  if(!t){ tutupPop(); return; }
+  const r = draftOf(k)[0], m = angka(r.masuk), kl = angka(r.keluar);
+  if(m && kl) return err('Isi Masuk atau Keluar saja, jangan keduanya.');
+  if(!m && !kl) return err('Nominal Masuk/Keluar belum diisi.');
+  // Saldo dihitung ulang tanpa nilai lama transaksi ini, lalu ditambah nilai barunya
+  const lama = t.jenis==='masuk' ? t.nominal : -t.nominal;
+  if(saldo(t.kas) - lama + (m || -kl) < 0) return err(`Saldo ${namaKas(t.kas)} tidak cukup.`);
+  Object.assign(t, {tgl:state.tgl[k]||t.tgl, jenis:m?'masuk':'keluar', nominal:m||kl,
+    ket:r.ket.trim() || (m ? 'Pemasukan' : 'Pengeluaran')});
+  tutupPop();
+  toast('Transaksi diperbarui'); route();
+}
+
 // Hapus selalu lewat konfirmasi (dialog sendiri, karena confirm() bawaan browser diblokir di preview)
 // Dialog konfirmasi umum: dipakai untuk hapus transaksi dan hapus nota
-let saatYa = null;
-function konfirmasi(judul, detail, catatan, onYa){
+let saatYa = null, saatEdit = null;
+function konfirmasi(judul, detail, catatan, onYa, opsi = {}){
   $('cfTitle').textContent = judul; $('cfDetail').innerHTML = detail; $('cfNote').textContent = catatan;
+  $('cfYes').textContent = opsi.ya || 'Hapus';                       // default: dialog hapus
+  $('cfYes').classList.toggle('danger', opsi.bahaya !== false);
   saatYa = onYa;
+  saatEdit = opsi.edit || null;                    // tombol edit hanya muncul bila diberi aksi edit
+  $('cfEdit').hidden = !saatEdit;
   $('confirm').classList.add('open');
   $('cfNo').focus();
 }
@@ -1265,12 +1411,14 @@ function hapus(id){
     `<b>${esc(t.ket||t.kat)}</b><br>${tglID(t.tgl)} · ${esc(namaKas(t.kas))}<br>
     <span class="amt ${t.jenis==='masuk'?'in':'out'}">${t.jenis==='masuk'?'+':'−'}${rp(t.nominal)}</span>`,
     'Transaksi yang dihapus tidak bisa dikembalikan dan saldo akan dihitung ulang.',
-    ()=>{ tx = tx.filter(x=>x.id!==id); toast('Transaksi dihapus'); });
+    ()=>{ tx = tx.filter(x=>x.id!==id); toast('Transaksi dihapus'); },
+    {edit: ()=>editTx(id)});
 }
-function tutupKonfirmasi(){ $('confirm').classList.remove('open'); saatYa = null; }
+function tutupKonfirmasi(){ $('confirm').classList.remove('open'); saatYa = saatEdit = null; }
 $('cfNo').onclick = tutupKonfirmasi;
 $('confirm').onclick = e=>{ if(e.target.id==='confirm') tutupKonfirmasi(); };
 addEventListener('keydown', e=>{ if(e.key==='Escape' && saatYa) tutupKonfirmasi(); });
+$('cfEdit').onclick = ()=>{ const f = saatEdit; tutupKonfirmasi(); f?.(); };
 $('cfYes').onclick = ()=>{ const f = saatYa; tutupKonfirmasi(); f?.(); route(); };
 // ---------- Kalender buatan sendiri ----------
 // Kalender bawaan browser tidak bisa dibuka lewat skrip di dalam iframe artifact,
