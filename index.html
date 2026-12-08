@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f766e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Buku Kas - Kentang</title>
@@ -21,20 +21,20 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%}
-  body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);font-size:10px;
+  body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);font-size:11px;
     background:#cfd6dc;display:flex;align-items:center;justify-content:center;overflow:hidden}
 
   /* Bingkai HP: layar 360x640 CSS px = 1080x1920 px fisik pada kepadatan 3x */
   .stage{display:flex;flex-direction:column;align-items:center;gap:10px}
   .device{width:360px;height:640px;background:var(--bg);border-radius:28px;overflow:hidden;position:relative;
     box-shadow:0 0 0 10px #111a22,0 0 0 11px #3a4652,0 24px 60px #0005}
-  .res{font-size:10px;color:#4b5763;font-weight:600}
+  .res{font-size:11px;color:#4b5763;font-weight:600}
 
   .screen{position:absolute;inset:0;display:flex;flex-direction:column}
-  .statusbar{height:22px;flex:none;background:var(--brand-dark);color:#fff;font-size:10px;font-weight:600;
+  .statusbar{height:22px;flex:none;background:var(--brand-dark);color:#fff;font-size:11px;font-weight:600;
     display:flex;align-items:center;justify-content:space-between;padding:0 16px}
   .appbar{flex:none;background:var(--brand);color:#fff;padding:7px 14px 9px}
-  .appbar h1{margin:0;font-size:14px;line-height:26px;letter-spacing:.01em;display:flex;align-items:center;gap:7px}
+  .appbar h1{margin:0;font-size:15px;line-height:26px;letter-spacing:.01em;display:flex;align-items:center;gap:7px}
   .app-logo{flex:none;display:block}   /* logo 1A: buku catatan + kentang */   /* sama di semua halaman; tinggi = tombol Catatan */
   .content{flex:1;overflow-y:auto;padding:10px 12px 62px;scrollbar-width:none}
   .content::-webkit-scrollbar{display:none}
@@ -43,7 +43,7 @@
   .bottomnav{position:absolute;left:0;right:0;bottom:0;height:48px;background:#fff;border-top:1px solid var(--line);
     display:flex;padding-bottom:4px}
   .bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    text-decoration:none;color:var(--muted);font-size:10px;font-weight:600}
+    text-decoration:none;color:var(--muted);font-size:11px;font-weight:600}
   .bottomnav a svg{width:17px;height:17px}
   .bottomnav a.active{color:var(--brand)}
   .bottomnav a.active .pill{background:var(--brand-soft)}
@@ -51,8 +51,8 @@
 
   /* komponen */
   .hero{background:linear-gradient(135deg,var(--brand),#14532d);color:#fff;border-radius:12px;padding:11px 12px;margin-bottom:10px}
-  .hero .lbl{font-size:10px;opacity:.85}
-  .hero .big{font-size:10px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+  .hero .lbl{font-size:11px;opacity:.85}
+  .hero .big{font-size:11px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
   .hero-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
     background:#ffffff1f;border-radius:8px;padding:5px 8px}   /* sama dengan kotak Total masuk/keluar */
   .hero-top .big{margin-top:0}
@@ -78,8 +78,8 @@
   .nota-sum .in{color:var(--in)} .nota-sum .out{color:var(--out)}
   .nota-isi{margin-top:8px}
   .nota-pilih{display:flex;flex-direction:column;gap:8px}
-  .nota-pilih h3{margin:0 0 2px;font-size:10px}
-  .nota-back{border:0;background:none;font:inherit;font-size:14px;line-height:1;color:var(--muted);cursor:pointer;padding:0 6px 0 0}
+  .nota-pilih h3{margin:0 0 2px;font-size:11px}
+  .nota-back{border:0;background:none;font:inherit;font-size:15px;line-height:1;color:var(--muted);cursor:pointer;padding:0 6px 0 0}
   .nota-tipe{font-weight:600;color:var(--brand);margin-left:4px}
   /* Nota Burhan: warna mengikuti tabel kentang (biru, abu, hijau, oranye, merah muda) */
   .bform{background:var(--panel);border-radius:14px;padding:10px 12px 12px}
@@ -122,11 +122,11 @@
   .user-input{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}   /* semua label di kartu saldo sama dengan angkanya */
   .hero .split{display:flex;gap:8px;margin-top:8px}
   .hero .split div{flex:1;background:#ffffff1f;border-radius:8px;padding:5px 8px}
-  .hero .split b{display:block;font-size:10px;margin-top:2px;font-variant-numeric:tabular-nums}
+  .hero .split b{display:block;font-size:11px;margin-top:2px;font-variant-numeric:tabular-nums}
   .mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
   .card{background:var(--panel);border-radius:14px;padding:12px;border:1px solid var(--line)}
   .su{margin-top:10px}
-  .su h2{margin:0 0 8px;font-size:10px;font-weight:700}
+  .su h2{margin:0 0 8px;font-size:11px;font-weight:700}
   .su-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:6px;padding:7px 8px;border:0;border-radius:8px;
     background:#ffffff1f;font:inherit;color:#fff;text-align:left;cursor:pointer}
   .su h2 + .su-row{margin-top:0}
@@ -136,11 +136,11 @@
   .su-row b.minus{color:#fecaca}
   .su-kosong{margin:0;opacity:.85}
   /* Kartu stok gaya C: sama dengan kartu saldo, dua angka sejajar */
-  .stok h2{margin:0 0 8px;font-size:10px;font-weight:700}
+  .stok h2{margin:0 0 8px;font-size:11px;font-weight:700}
   .stok-angka{display:flex;gap:8px}
   .stok-angka div{flex:1;background:#ffffff1f;border-radius:8px;padding:7px 8px}
   .stok-angka span{opacity:.85}
-  .stok-angka b{display:block;font-size:16px;margin-top:2px;font-variant-numeric:tabular-nums}
+  .stok-angka b{display:block;font-size:17px;margin-top:2px;font-variant-numeric:tabular-nums}
   .stok-kaki{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
   .stok-kaki span{opacity:.85}
   .stok-reload{border:0;background:#ffffff1f;color:#fff;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;cursor:pointer}
@@ -148,12 +148,12 @@
   .stok-reload:disabled{opacity:.5;cursor:default}
   .stok-pesan{margin:8px 0 0;padding:6px 8px;border-radius:8px;background:#ffffff1f;line-height:1.5}
   .stok-pesan.gagal{background:#fde2e1;color:#b42318}
-  .card .lbl{font-size:10px;color:var(--muted);font-weight:500}
-  .card .val{font-size:10px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+  .card .lbl{font-size:11px;color:var(--muted);font-weight:500}
+  .card .val{font-size:11px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
   .val.in{color:var(--in)} .val.out{color:var(--out)}
   .sec{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 6px}
-  .sec h3{margin:0;font-size:10px}
-  .sec a{font-size:10px;color:var(--brand);font-weight:600;text-decoration:none;cursor:pointer}
+  .sec h3{margin:0;font-size:11px}
+  .sec a{font-size:11px;color:var(--brand);font-weight:600;text-decoration:none;cursor:pointer}
   .box{background:var(--panel);border-radius:14px;border:1px solid var(--line);padding:4px 12px}
 
   .chart{display:flex;align-items:flex-end;gap:10px;height:120px;padding:12px 4px 0}
@@ -161,47 +161,47 @@
   .chart .bars{flex:1;display:flex;align-items:flex-end;gap:3px;width:100%;justify-content:center}
   .chart .bar{width:14px;border-radius:4px 4px 0 0;min-height:2px}
   .bar.in{background:var(--in)} .bar.out{background:var(--out)}
-  .chart .ml{font-size:10px;color:var(--muted)}
-  .legend{display:flex;gap:12px;font-size:10px;color:var(--muted);padding:8px 4px 10px}
+  .chart .ml{font-size:11px;color:var(--muted)}
+  .legend{display:flex;gap:12px;font-size:11px;color:var(--muted);padding:8px 4px 10px}
   .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
 
   .tx{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
   .tx:last-child{border-bottom:0}
-  .tx .ic{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none;font-weight:700;font-size:10px}
+  .tx .ic{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none;font-weight:700;font-size:11px}
   .tx .ic.in{background:var(--in-soft);color:var(--in)} .tx .ic.out{background:var(--out-soft);color:var(--out)}
   .tx .mid{flex:1;min-width:0}
-  .tx .t1{font-weight:600;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tx .t2{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tx .amt{font-weight:700;font-size:10px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tx .t1{font-weight:600;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tx .t2{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tx .amt{font-weight:700;font-size:11px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   .amt.in{color:var(--in)} .amt.out{color:var(--out)}
-  .tx .del{border:0;background:none;color:#a5afb9;font-size:10px;cursor:pointer;padding:0 0 0 4px}
+  .tx .del{border:0;background:none;color:#a5afb9;font-size:11px;cursor:pointer;padding:0 0 0 4px}
 
   .filters{display:flex;gap:6px;margin-bottom:8px}
-  .filters button{border:1px solid var(--line);background:#fff;padding:3px 9px;border-radius:12px;font:inherit;font-size:10px;cursor:pointer}
+  .filters button{border:1px solid var(--line);background:#fff;padding:3px 9px;border-radius:12px;font:inherit;font-size:11px;cursor:pointer}
   .filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   .btnrow{display:flex;gap:8px;margin-bottom:12px}
   .btn{flex:1;border:0;background:var(--brand);color:#fff;padding:8px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
   .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-  .empty{color:var(--muted);text-align:center;padding:24px 0;font-size:10px}
+  .empty{color:var(--muted);text-align:center;padding:24px 0;font-size:11px}
 
   /* input transaksi langsung */
   .entry{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px}
   .entry-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-  .entry-head h3{margin:0;font-size:10px}
+  .entry-head h3{margin:0;font-size:11px}
   .erow{display:grid;grid-template-columns:1fr 74px 74px 12px;gap:4px;align-items:center;margin-bottom:4px}
-  .erow input{font:inherit;font-size:10px;padding:4px 6px;height:24px;border:1px solid var(--line);border-radius:6px;min-width:0;width:100%}
+  .erow input{font:inherit;font-size:11px;padding:4px 6px;height:24px;border:1px solid var(--line);border-radius:6px;min-width:0;width:100%}
   .erow input:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
   .erow .nom{text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
   .erow .nom.in{color:var(--in)} .erow .nom.out{color:var(--out)}
   .ehead{margin-bottom:2px}
-  .ehead span{font-size:10px;font-weight:600;color:var(--muted);text-align:center}
+  .ehead span{font-size:11px;font-weight:600;color:var(--muted);text-align:center}
   .ehead span.in{color:var(--in)} .ehead span.out{color:var(--out)}
-  .rm{border:0;background:none;color:#a5afb9;font-size:10px;cursor:pointer;padding:0;line-height:1}
+  .rm{border:0;background:none;color:#a5afb9;font-size:11px;cursor:pointer;padding:0;line-height:1}
   .entry-foot{display:flex;gap:8px}
-  .btn.sm{padding:6px;font-size:10px}
-  .err{color:var(--out);font-size:10px;min-height:14px;margin:2px 0 6px}
+  .btn.sm{padding:6px;font-size:11px}
+  .err{color:var(--out);font-size:11px;min-height:14px;margin:2px 0 6px}
   /* Kotak tanggal: tombol biasa, seluruh kotak membuka kalender buatan sendiri */
-  .datef{font:inherit;font-size:10px;color:var(--ink);text-align:left;cursor:pointer;height:24px;padding:3px 22px 3px 7px;
+  .datef{font:inherit;font-size:11px;color:var(--ink);text-align:left;cursor:pointer;height:24px;padding:3px 22px 3px 7px;
     border:1px solid var(--line);border-radius:6px;min-width:0;white-space:nowrap;
     background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7684' stroke-width='2'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") no-repeat right 6px center/12px}
   .datef.kosong{color:#a5afb9}
@@ -230,7 +230,7 @@
   .pop-box{position:relative;width:100%;box-shadow:0 12px 30px #0004;border-radius:14px;max-height:100%;overflow-y:auto;background:var(--panel)}
   .pop-box .entry{border:0}
   .pop-box .entry-head{padding-right:22px}
-  .pop-x{position:absolute;top:8px;right:8px;border:0;background:none;color:var(--muted);font:inherit;font-size:16px;cursor:pointer;z-index:1}
+  .pop-x{position:absolute;top:8px;right:8px;border:0;background:none;color:var(--muted);font:inherit;font-size:17px;cursor:pointer;z-index:1}
 
   /* pengaturan */
   .set-list{display:flex;flex-direction:column;gap:8px}
@@ -259,7 +259,7 @@
   .rw-filter .datef{flex:1}
   .rw-reset{border:1px solid var(--line);background:#fff;border-radius:6px;height:24px;padding:0 8px;font:inherit;cursor:pointer}
   .buku{width:100%;border-collapse:collapse;table-layout:fixed}
-  .buku th,.buku td{padding:5px 4px;border-top:1px solid var(--line);text-align:center;vertical-align:middle}
+  .buku th,.buku td{padding:5px 3px;border-top:1px solid var(--line);text-align:center;vertical-align:middle}
   .buku th{background:var(--bg);font-weight:600;color:var(--muted)}
   .buku th.in,.buku td.in{color:var(--in)} .buku th.out,.buku td.out{color:var(--out)}
   .buku td.ket{text-align:left;padding-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -272,14 +272,14 @@
   .confirm{position:absolute;inset:0;background:#0f1f2a80;display:none;align-items:center;justify-content:center;padding:24px;z-index:8}
   .confirm.open{display:flex}
   .cf-box{background:#fff;border-radius:16px;padding:18px;width:100%;box-shadow:0 12px 30px #0004}
-  .cf-box h3{margin:0 0 10px;font-size:10px}
-  .cf-detail{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:10px;color:var(--muted);line-height:1.55}
-  .cf-detail b{color:var(--ink);font-size:10px}
-  .cf-detail .amt{font-weight:700;font-size:10px}
-  .cf-note{font-size:10px;color:var(--muted);margin:10px 0 14px}
+  .cf-box h3{margin:0 0 10px;font-size:11px}
+  .cf-detail{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:11px;color:var(--muted);line-height:1.55}
+  .cf-detail b{color:var(--ink);font-size:11px}
+  .cf-detail .amt{font-weight:700;font-size:11px}
+  .cf-note{font-size:11px;color:var(--muted);margin:10px 0 14px}
   .btn.danger{background:var(--out)}
   .toast{position:absolute;left:16px;right:16px;bottom:58px;background:var(--ink);color:#fff;padding:11px 14px;border-radius:12px;
-    font-size:10px;opacity:0;transition:.25s;pointer-events:none;z-index:7}
+    font-size:11px;opacity:0;transition:.25s;pointer-events:none;z-index:7}
   .toast.show{opacity:1}
 
   /* Di HP sungguhan: tanpa bingkai, layar penuh */
@@ -518,7 +518,7 @@ function riwayat(list){
       ${adaFilter?`<button type="button" class="rw-reset" onclick="state.dari=state.sampai='';route()">Reset</button>`:''}
     </div>
     <table class="buku">
-      <colgroup><col style="width:50px"><col><col style="width:60px"><col style="width:60px"><col style="width:32px"></colgroup>
+      <colgroup><col style="width:58px"><col><col style="width:67px"><col style="width:67px"><col style="width:30px"></colgroup>
       <thead><tr><th>Tanggal</th><th>Keterangan</th><th class="in">Masuk</th><th class="out">Keluar</th><th>Aksi</th></tr></thead>
       <tbody>${rows.length ? rows.map(t=>`<tr>
         <td>${tglPendek(t.tgl)}</td>
@@ -1011,7 +1011,7 @@ function renderKasBesar(){
 }
 
 // ---------- Pengaturan ----------
-const VERSI = '1.0.2';   // naikkan bersama version.json setiap rilis
+const VERSI = '1.0.3';   // naikkan bersama version.json setiap rilis
 // Aplikasi asli dibuka dari GitHub Pages; di luar itu (claude.ai, file lokal) dianggap pratinjau
 const PAGES_URL = 'https://burhanclaude2314-art.github.io/buku-kas-kentang/';
 const APP_ASLI = location.href.startsWith(PAGES_URL);
@@ -1026,16 +1026,7 @@ function muatLokal(){
 }
 addEventListener('pagehide', simpanLokal);
 
-// ---------- Layar penuh: sembunyikan status bar & tombol navigasi HP ----------
-// Dipasang ke layar utama (Tambahkan ke layar utama) → manifest "fullscreen" langsung tanpa bar.
-// Dibuka di browser biasa → browser hanya mengizinkan layar penuh setelah sentuhan, jadi diminta di sentuhan pertama
-// (dan lagi setelah pengguna keluar dari layar penuh, misalnya dengan usap tepi layar).
-function masukLayarPenuh(){
-  const el = document.documentElement;
-  if(window.Android || document.fullscreenElement || !el.requestFullscreen || matchMedia('(display-mode: fullscreen)').matches) return;
-  el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
-}
-if(APP_ASLI) addEventListener('pointerup', masukLayarPenuh);
+// Status bar HP sengaja tetap tampil. Di APK, tombol navigasi bawah disembunyikan oleh MainActivity.
 state.setBuka = null;   // 'update' | null
 
 function setItem(key, judul, sub, ikon, isi){

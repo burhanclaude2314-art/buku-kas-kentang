@@ -105,23 +105,22 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
     }
 
-    // Layar penuh: status bar atas dan tombol navigasi bawah disembunyikan (usap tepi layar untuk memunculkan sebentar)
+    // Status bar atas (jam, notifikasi) tetap tampil dengan warna aplikasi;
+    // hanya tombol navigasi bawah yang disembunyikan (usap tepi bawah untuk memunculkan sebentar)
     private void sembunyikanBar() {
+        getWindow().setStatusBarColor(0xFF0B5A54);   // hijau tua = warna header aplikasi
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            getWindow().setDecorFitsSystemWindows(false);
             WindowInsetsController c = getWindow().getInsetsController();
             if (c != null) {
-                c.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                c.show(WindowInsets.Type.statusBars());
+                c.hide(WindowInsets.Type.navigationBars());
                 c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
             }
         } else {
             getWindow().getDecorView().setSystemUiVisibility(
                     View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                            | View.SYSTEM_UI_FLAG_FULLSCREEN
                             | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+                            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
         }
     }
 
