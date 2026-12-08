@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Kunci tanda tangan datang dari secret GitHub (lihat .github/workflows/apk.yml).
+// Kunci yang sama wajib dipakai terus: APK baru hanya bisa menimpa APK lama bila tanda tangannya sama.
+def ksPath = System.getenv("KS_PATH")
+
+android {
+    namespace 'id.bukukas.kentang'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'id.bukukas.kentang'
+        minSdk 24
+        targetSdk 34
+        versionCode((System.getenv("VERSION_CODE") ?: "1") as int)
+        versionName System.getenv("VERSION_NAME") ?: "1.0"
+    }
+
+    signingConfigs {
+        release {
+            if (ksPath) {
+                storeFile file(ksPath)
+                storeType 'pkcs12'
+                storePassword System.getenv("KS_PASS")
+                keyAlias 'bukukas'
+                keyPassword System.getenv("KS_PASS")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksPath) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

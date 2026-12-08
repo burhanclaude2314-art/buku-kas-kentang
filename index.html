@@ -975,13 +975,8 @@ function gambarBurhan(n){
 
 function eksporNotaPNG(id, awalan=''){
   const n = nota.find(x=>x.id===id); if(!n) return;
-  gambarNota(n).toBlob(blob=>{
-    const url = URL.createObjectURL(blob);
-    const a = Object.assign(document.createElement('a'), {href:url, download:`Nota-${noNota(n)}-${tglPanjang(n.tgl).replace(/\//g,'-')}.png`});
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url), 1000);
-    toast(`${awalan}PNG diunduh: ${a.download}`);
-  }, 'image/png');
+  const nama = `Nota-${noNota(n)}-${tglPanjang(n.tgl).replace(/\//g,'-')}.png`;
+  gambarNota(n).toBlob(blob=>unduhBerkas(blob, nama, `${awalan}PNG diunduh: ${nama}`), 'image/png');
 }
 
 // ---------- Buku Kas ----------
@@ -1016,10 +1011,11 @@ function renderKasBesar(){
 }
 
 // ---------- Pengaturan ----------
-const VERSI = '1.0.0';   // naikkan bersama version.json setiap rilis
+const VERSI = '1.0.1';   // naikkan bersama version.json setiap rilis
 // Aplikasi asli dibuka dari GitHub Pages; di luar itu (claude.ai, file lokal) dianggap pratinjau
 const PAGES_URL = 'https://burhanclaude2314-art.github.io/buku-kas-kentang/';
 const APP_ASLI = location.href.startsWith(PAGES_URL);
+const APK_URL = 'https://github.com/burhanclaude2314-art/buku-kas-kentang/releases/download/apk/BukuKasKentang.apk';
 
 // ---------- Penyimpanan otomatis di HP (localStorage) ----------
 const DATA_LS = 'bkk-data';
@@ -1037,7 +1033,7 @@ addEventListener('pagehide', simpanLokal);
 // (dan lagi setelah pengguna keluar dari layar penuh, misalnya dengan usap tepi layar).
 function masukLayarPenuh(){
   const el = document.documentElement;
-  if(document.fullscreenElement || !el.requestFullscreen || matchMedia('(display-mode: fullscreen)').matches) return;
+  if(window.Android || document.fullscreenElement || !el.requestFullscreen || matchMedia('(display-mode: fullscreen)').matches) return;
   el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
 }
 if(APP_ASLI) addEventListener('pointerup', masukLayarPenuh);
@@ -1072,6 +1068,8 @@ function renderPengaturan(){
       ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>'), 'unduhBackup()')}
     ${aksiItem('Pulihkan', 'Buka file backup untuk memulihkan data',
       ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>'), "$('bkFile').click()")}
+    ${window.Android ? '' : aksiItem('Aplikasi Android (APK)', 'Unduh dan pasang aplikasi di HP Android',
+      ic('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'), `window.open(APK_URL, '_blank')`)}
     ${setItem('kunci', 'Kunci API stok', kunciStok() ? 'Sudah diisi' : 'Belum diisi',
       ic('<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M16 7l3 3M18 5l2 2"/>'), isiKunci)}
     ${setItem('update', 'Cek update', `Versi ${VERSI}`,
@@ -1088,12 +1086,23 @@ function namaFileBackup(d = new Date()){
 // Format data sama untuk file backup dan penyimpanan otomatis di HP ('buku-kas-kus' = kode tetap, jangan diganti)
 const dataApp = () => ({app:'buku-kas-kus', versi:VERSI, dibuat:new Date().toISOString(), users, tx, bon, nota});
 function unduhBackup(){
-  const teks = JSON.stringify(dataApp(), null, 2);
-  const url = URL.createObjectURL(new Blob([teks], {type:'application/json'}));
-  const a = Object.assign(document.createElement('a'), {href:url, download:namaFileBackup()});
+  const nama = namaFileBackup();
+  unduhBerkas(new Blob([JSON.stringify(dataApp(), null, 2)], {type:'application/json'}), nama, `Backup diunduh: ${nama}`);
+}
+// Simpan file ke HP. Di aplikasi APK (WebView) link download tidak jalan, jadi file dikirim
+// ke jembatan Android (window.Android.simpanFile) yang menulisnya ke folder Download.
+function unduhBerkas(blob, nama, pesan){
+  if(window.Android?.simpanFile){
+    const fr = new FileReader();
+    fr.onload = ()=>{ const ok = window.Android.simpanFile(String(fr.result).split(',')[1], nama, blob.type);
+      toast(ok ? `${pesan} (folder Download)` : 'Gagal menyimpan file di HP.'); };
+    fr.readAsDataURL(blob); return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), {href:url, download:nama});
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url), 1000);
-  toast(`Backup diunduh: ${a.download}`);
+  toast(pesan);
 }
 async function bacaFileBackup(input){
   const f = input.files[0]; input.value = '';   // dikosongkan agar file yang sama bisa dipilih lagi

@@ -1,0 +1,54 @@
+name: Build APK
+
+# Build APK Android lalu taruh di Releases (tag "apk") supaya bisa diunduh langsung:
+# https://github.com/burhanclaude2314-art/buku-kas-kentang/releases/download/apk/BukuKasKentang.apk
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KS_BASE64: ${{ secrets.KS_BASE64 }}
+      KS_PASS: ${{ secrets.KS_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cek kunci tanda tangan
+        run: |
+          if [ -z "$KS_BASE64" ] || [ -z "$KS_PASS" ]; then
+            echo "::error::Secret KS_BASE64 dan KS_PASS belum diisi (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          echo "$KS_BASE64" | base64 -d > "$RUNNER_TEMP/bukukas.p12"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK release
+        env:
+          KS_PATH: ${{ runner.temp }}/bukukas.p12
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+        run: gradle -p android assembleRelease --no-daemon
+
+      - name: Unggah ke Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk BukuKasKentang.apk
+          gh release view apk >/dev/null 2>&1 || gh release create apk --title "Aplikasi Android (APK)" \
+            --notes "Unduh BukuKasKentang.apk di bawah, buka di HP Android, lalu izinkan pemasangan dari sumber ini."
+          gh release upload apk BukuKasKentang.apk --clobber

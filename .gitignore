@@ -1,2 +1,9 @@
 STOK_API_KEY.txt
 *.bak*
+android/.gradle/
+android/build/
+android/app/build/
+*.p12
+*.jks
+*.keystore
+local.properties
