@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Buku Kas - Kentang</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2210%22 fill=%22%230f766e%22/%3E%3Crect x=%229%22 y=%2210%22 width=%2224%22 height=%2229%22 rx=%223%22 fill=%22%23fff7e6%22/%3E%3Crect x=%229%22 y=%2210%22 width=%225%22 height=%2229%22 rx=%222%22 fill=%22%23f59e0b%22/%3E%3Cpath d=%22M18 18h11M18 23h11M18 28h7%22 stroke=%22%230f766e%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%2233%22 cy=%2232%22 rx=%229%22 ry=%227%22 transform=%22rotate%28-20 33 32%29%22 fill=%22%23c08a4a%22/%3E%3Ccircle cx=%2230%22 cy=%2231%22 r=%221%22 fill=%22%237a5328%22/%3E%3Ccircle cx=%2235%22 cy=%2234%22 r=%221%22 fill=%22%237a5328%22/%3E%3Ccircle cx=%2236%22 cy=%2229%22 r=%22.8%22 fill=%22%237a5328%22/%3E%3C/svg%3E">
+<meta name="claude:search" content="Buku Kas - Kentang: preview aplikasi HP pencatatan kas dalam bingkai ponsel portrait 1080x1920, dengan empat menu di navigasi bawah: Dashboard berisi kartu stok kentang mentah (tanggal update, sisa kentang, waring), Buku Kas, Nota, dan Pengaturan berisi backup unduh file JSON, pulihkan dari file, dan cek update. Buku Kas menampilkan kartu saldo dengan dropdown pilih Buku Kas atau kas tiap user (plus tambah user), riwayat tabel berurutan tanggal dengan filter rentang tanggal, kolom Tanggal, Keterangan, Masuk, Keluar, Aksi, dan baris jumlah; transaksi baru lewat tombol + melayang. Nota dibuat dengan form Keterangan, Masuk, Keluar, bisa dipratinjau dan diekspor sebagai gambar PNG. Ikon Catatan di header membuka catatan teks bebas. Mirip aplikasi buku kas atau petty cash di Android.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f2f4f6; --panel:#fff; --ink:#1c2430; --muted:#6b7684; --line:#e6eaee;
+    --brand:#0f766e; --brand-dark:#0b5a54; --brand-soft:#e6f4f2;
+    --in:#15803d; --in-soft:#e8f6ec; --out:#c2410c; --out-soft:#fdeee6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);font-size:10px;
+    background:#cfd6dc;display:flex;align-items:center;justify-content:center;overflow:hidden}
+
+  /* Bingkai HP: layar 360x640 CSS px = 1080x1920 px fisik pada kepadatan 3x */
+  .stage{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .device{width:360px;height:640px;background:var(--bg);border-radius:28px;overflow:hidden;position:relative;
+    box-shadow:0 0 0 10px #111a22,0 0 0 11px #3a4652,0 24px 60px #0005}
+  .res{font-size:10px;color:#4b5763;font-weight:600}
+
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column}
+  .statusbar{height:22px;flex:none;background:var(--brand-dark);color:#fff;font-size:10px;font-weight:600;
+    display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+  .appbar{flex:none;background:var(--brand);color:#fff;padding:7px 14px 9px}
+  .appbar h1{margin:0;font-size:14px;line-height:26px;letter-spacing:.01em;display:flex;align-items:center;gap:7px}
+  .app-logo{flex:none;display:block}   /* logo 1A: buku catatan + kentang */   /* sama di semua halaman; tinggi = tombol Catatan */
+  .content{flex:1;overflow-y:auto;padding:10px 12px 62px;scrollbar-width:none}
+  .content::-webkit-scrollbar{display:none}
+
+  /* bottom nav */
+  .bottomnav{position:absolute;left:0;right:0;bottom:0;height:48px;background:#fff;border-top:1px solid var(--line);
+    display:flex;padding-bottom:4px}
+  .bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    text-decoration:none;color:var(--muted);font-size:10px;font-weight:600}
+  .bottomnav a svg{width:17px;height:17px}
+  .bottomnav a.active{color:var(--brand)}
+  .bottomnav a.active .pill{background:var(--brand-soft)}
+  .pill{padding:2px 14px;border-radius:12px;display:flex}
+
+  /* komponen */
+  .hero{background:linear-gradient(135deg,var(--brand),#14532d);color:#fff;border-radius:12px;padding:11px 12px;margin-bottom:10px}
+  .hero .lbl{font-size:10px;opacity:.85}
+  .hero .big{font-size:10px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+  .hero-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+    background:#ffffff1f;border-radius:8px;padding:5px 8px}   /* sama dengan kotak Total masuk/keluar */
+  .hero-top .big{margin-top:0}
+  .appbar{position:relative}
+  .note-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:8px;
+    background:#ffffff1f;color:#fff;display:grid;place-items:center;cursor:pointer}
+  .note-btn:hover{background:#ffffff38}
+  .bon-box{background:#fff;border-radius:14px;padding:12px;width:100%;box-shadow:0 12px 30px #0004}
+  .bon-box h3{margin:0 0 8px}
+  .bon-box textarea{width:100%;height:220px;font:inherit;line-height:1.6;padding:8px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+  .bon-box textarea:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+  .hero .lbl{font-weight:700;opacity:1}
+  .kas-pick{appearance:none;-webkit-appearance:none;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right center;
+    color:#fff;font:inherit;font-weight:700;padding:0 14px 0 0;cursor:pointer;min-width:0}
+  .kas-pick:focus-visible{outline:2px solid #fff8;outline-offset:2px;border-radius:4px}
+  .kas-pick option{color:#111;background:#fff}
+  .nota-list{display:flex;flex-direction:column;gap:8px}
+  .nota-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .nota-top{width:100%;display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+  .nota-id{flex:1;line-height:1.5}
+  .nota-tgl{color:var(--muted)}
+  .nota-sum{font-variant-numeric:tabular-nums;color:var(--brand)}
+  .nota-sum .in{color:var(--in)} .nota-sum .out{color:var(--out)}
+  .nota-isi{margin-top:8px}
+  .nota-pilih{display:flex;flex-direction:column;gap:8px}
+  .nota-pilih h3{margin:0 0 2px;font-size:10px}
+  .nota-back{border:0;background:none;font:inherit;font-size:14px;line-height:1;color:var(--muted);cursor:pointer;padding:0 6px 0 0}
+  .nota-tipe{font-weight:600;color:var(--brand);margin-left:4px}
+  /* Nota Burhan: warna mengikuti tabel kentang (biru, abu, hijau, oranye, merah muda) */
+  .bform{background:var(--panel);border-radius:14px;padding:10px 12px 12px}
+  .bform .entry-head{padding-right:22px}
+  .b-band{display:flex;align-items:center;gap:6px;padding:5px 8px;font-weight:700;border-radius:4px;margin-top:3px}
+  .b-band span:first-child,.b-band > span:first-child{flex:1}
+  .b-band b{font-variant-numeric:tabular-nums}
+  .b-band.blue{background:#c9daf8} .b-band.green{background:#d3ecce} .b-band.orange{background:#f8dc95} .b-band.pink{background:#f6cccc}
+  .b-band.gap{margin-top:10px}
+  .b-band.kirim{background:#eef1f4}
+  .b-band select{width:96px;font:inherit;font-weight:700;padding:3px 4px;border:1px solid #fff;border-radius:5px;background:#fff;color:inherit}
+  .b-band input{width:64px;font:inherit;font-weight:700;text-align:center;padding:3px 4px;border:1px solid #fff;border-radius:5px;background:#fff}
+  .b-k{display:grid;grid-template-columns:1fr 56px 52px 66px 12px;gap:3px;align-items:center;margin-top:3px}
+  .b-b{display:grid;grid-template-columns:1fr 90px 12px;gap:3px;align-items:center;margin-top:3px}
+  .b-head{background:#e5e7eb;border-radius:4px;padding:4px 0;font-weight:700;text-align:center}
+  .b-head.gap{margin-top:10px}
+  .b-k input,.b-b input{font:inherit;padding:4px 5px;height:24px;border:1px solid var(--line);border-radius:5px;min-width:0;width:100%}
+  .b-k input:focus,.b-b input:focus,.b-band input:focus,.b-band select:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+  .b-k .nom,.b-b .nom{text-align:right;font-variant-numeric:tabular-nums}
+  .b-tot{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;padding-right:2px}
+  .b-add{border:0;background:none;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;padding:4px 0;align-self:flex-start}
+  .bform .err{margin-top:6px}
+  .bform .entry-foot{margin-top:8px}
+  .bk .b-band{padding:4px 6px}
+  .bk-k{display:grid;grid-template-columns:1fr 50px 46px 70px;gap:4px;padding:2px 6px}
+  .bk-b{display:grid;grid-template-columns:1fr 90px;gap:4px;padding:2px 6px}
+  .bk-k span:not(:first-child),.bk-b span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  .bk-k span:first-child,.bk-b span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bk-k.head,.bk-b.head{background:#e5e7eb;font-weight:700;border-radius:4px;margin-top:3px}
+  .bk-b.head{margin-top:8px}
+  .nota-row{display:grid;grid-template-columns:1fr 64px 64px;gap:6px;padding:2px 0}
+  .nota-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nota-row .in,.nota-row .out{text-align:right;font-variant-numeric:tabular-nums}
+  .nota-row .in{color:var(--in)} .nota-row .out{color:var(--out)}
+  .nota-row.head{color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);margin-bottom:2px}
+  .nota-row.foot{font-weight:700;border-top:1px solid var(--line);margin-top:4px;padding-top:5px}
+  .nota-act{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+  .nota-act .eye{flex:0 0 36px;padding:0;display:grid;place-items:center}
+  .nv-img{display:block;width:100%;max-height:70vh;object-fit:contain;border:1px solid var(--line);border-radius:8px}
+  .user-input{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}   /* semua label di kartu saldo sama dengan angkanya */
+  .hero .split{display:flex;gap:8px;margin-top:8px}
+  .hero .split div{flex:1;background:#ffffff1f;border-radius:8px;padding:5px 8px}
+  .hero .split b{display:block;font-size:10px;margin-top:2px;font-variant-numeric:tabular-nums}
+  .mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .card{background:var(--panel);border-radius:14px;padding:12px;border:1px solid var(--line)}
+  .su{margin-top:10px}
+  .su h2{margin:0 0 8px;font-size:10px;font-weight:700}
+  .su-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:6px;padding:7px 8px;border:0;border-radius:8px;
+    background:#ffffff1f;font:inherit;color:#fff;text-align:left;cursor:pointer}
+  .su h2 + .su-row{margin-top:0}
+  .su-row:hover{background:#ffffff38}
+  .su-row span{opacity:.85}
+  .su-row b{font-variant-numeric:tabular-nums}
+  .su-row b.minus{color:#fecaca}
+  .su-kosong{margin:0;opacity:.85}
+  /* Kartu stok gaya C: sama dengan kartu saldo, dua angka sejajar */
+  .stok h2{margin:0 0 8px;font-size:10px;font-weight:700}
+  .stok-angka{display:flex;gap:8px}
+  .stok-angka div{flex:1;background:#ffffff1f;border-radius:8px;padding:7px 8px}
+  .stok-angka span{opacity:.85}
+  .stok-angka b{display:block;font-size:16px;margin-top:2px;font-variant-numeric:tabular-nums}
+  .stok-kaki{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+  .stok-kaki span{opacity:.85}
+  .stok-reload{border:0;background:#ffffff1f;color:#fff;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;cursor:pointer}
+  .stok-reload:hover{background:#ffffff38}
+  .stok-reload:disabled{opacity:.5;cursor:default}
+  .stok-pesan{margin:8px 0 0;padding:6px 8px;border-radius:8px;background:#ffffff1f;line-height:1.5}
+  .stok-pesan.gagal{background:#fde2e1;color:#b42318}
+  .card .lbl{font-size:10px;color:var(--muted);font-weight:500}
+  .card .val{font-size:10px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+  .val.in{color:var(--in)} .val.out{color:var(--out)}
+  .sec{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 6px}
+  .sec h3{margin:0;font-size:10px}
+  .sec a{font-size:10px;color:var(--brand);font-weight:600;text-decoration:none;cursor:pointer}
+  .box{background:var(--panel);border-radius:14px;border:1px solid var(--line);padding:4px 12px}
+
+  .chart{display:flex;align-items:flex-end;gap:10px;height:120px;padding:12px 4px 0}
+  .chart .m{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%}
+  .chart .bars{flex:1;display:flex;align-items:flex-end;gap:3px;width:100%;justify-content:center}
+  .chart .bar{width:14px;border-radius:4px 4px 0 0;min-height:2px}
+  .bar.in{background:var(--in)} .bar.out{background:var(--out)}
+  .chart .ml{font-size:10px;color:var(--muted)}
+  .legend{display:flex;gap:12px;font-size:10px;color:var(--muted);padding:8px 4px 10px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
+
+  .tx{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .tx:last-child{border-bottom:0}
+  .tx .ic{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none;font-weight:700;font-size:10px}
+  .tx .ic.in{background:var(--in-soft);color:var(--in)} .tx .ic.out{background:var(--out-soft);color:var(--out)}
+  .tx .mid{flex:1;min-width:0}
+  .tx .t1{font-weight:600;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tx .t2{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tx .amt{font-weight:700;font-size:10px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .amt.in{color:var(--in)} .amt.out{color:var(--out)}
+  .tx .del{border:0;background:none;color:#a5afb9;font-size:10px;cursor:pointer;padding:0 0 0 4px}
+
+  .filters{display:flex;gap:6px;margin-bottom:8px}
+  .filters button{border:1px solid var(--line);background:#fff;padding:3px 9px;border-radius:12px;font:inherit;font-size:10px;cursor:pointer}
+  .filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btnrow{display:flex;gap:8px;margin-bottom:12px}
+  .btn{flex:1;border:0;background:var(--brand);color:#fff;padding:8px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .empty{color:var(--muted);text-align:center;padding:24px 0;font-size:10px}
+
+  /* input transaksi langsung */
+  .entry{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px}
+  .entry-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .entry-head h3{margin:0;font-size:10px}
+  .erow{display:grid;grid-template-columns:1fr 74px 74px 12px;gap:4px;align-items:center;margin-bottom:4px}
+  .erow input{font:inherit;font-size:10px;padding:4px 6px;height:24px;border:1px solid var(--line);border-radius:6px;min-width:0;width:100%}
+  .erow input:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+  .erow .nom{text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+  .erow .nom.in{color:var(--in)} .erow .nom.out{color:var(--out)}
+  .ehead{margin-bottom:2px}
+  .ehead span{font-size:10px;font-weight:600;color:var(--muted);text-align:center}
+  .ehead span.in{color:var(--in)} .ehead span.out{color:var(--out)}
+  .rm{border:0;background:none;color:#a5afb9;font-size:10px;cursor:pointer;padding:0;line-height:1}
+  .entry-foot{display:flex;gap:8px}
+  .btn.sm{padding:6px;font-size:10px}
+  .err{color:var(--out);font-size:10px;min-height:14px;margin:2px 0 6px}
+  /* Kotak tanggal: tombol biasa, seluruh kotak membuka kalender buatan sendiri */
+  .datef{font:inherit;font-size:10px;color:var(--ink);text-align:left;cursor:pointer;height:24px;padding:3px 22px 3px 7px;
+    border:1px solid var(--line);border-radius:6px;min-width:0;white-space:nowrap;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7684' stroke-width='2'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") no-repeat right 6px center/12px}
+  .datef.kosong{color:#a5afb9}
+  .datef:focus-visible{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+  /* kalender */
+  .cal{position:absolute;inset:0;background:#0f1f2a80;display:none;align-items:center;justify-content:center;padding:24px;z-index:9}
+  .cal.open{display:flex}
+  .cal-box{background:#fff;border-radius:14px;padding:12px;width:100%;box-shadow:0 12px 30px #0004}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:700}
+  .cal-nav{border:0;background:var(--bg);width:26px;height:26px;border-radius:7px;font:inherit;font-weight:700;cursor:pointer}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+  .cal-grid .dow{color:var(--muted);font-weight:600;padding:3px 0}
+  .cal-grid button{border:0;background:none;font:inherit;height:28px;border-radius:7px;cursor:pointer;color:var(--ink)}
+  .cal-grid button:hover{background:var(--bg)}
+  .cal-grid button.today{box-shadow:inset 0 0 0 1px var(--brand);color:var(--brand);font-weight:700}
+  .cal-grid button.sel{background:var(--brand);color:#fff;font-weight:700}
+  .cal-foot{display:flex;gap:6px;margin-top:10px}
+
+  /* tombol + melayang & pop-up transaksi */
+  .fab{position:absolute;right:14px;bottom:60px;width:44px;height:44px;border-radius:14px;border:0;background:var(--brand);
+    color:#fff;font:inherit;font-size:24px;line-height:1;box-shadow:0 6px 16px #0f766e66;cursor:pointer;display:none;z-index:4}
+  .ada-fab .fab{display:grid;place-items:center}
+  .ada-fab .content{padding-bottom:112px}
+  .pop{position:absolute;inset:0;background:#0f1f2a80;display:none;align-items:center;justify-content:center;padding:14px;z-index:6}
+  .pop.open{display:flex}
+  .pop-box{position:relative;width:100%;box-shadow:0 12px 30px #0004;border-radius:14px;max-height:100%;overflow-y:auto;background:var(--panel)}
+  .pop-box .entry{border:0}
+  .pop-box .entry-head{padding-right:22px}
+  .pop-x{position:absolute;top:8px;right:8px;border:0;background:none;color:var(--muted);font:inherit;font-size:16px;cursor:pointer;z-index:1}
+
+  /* pengaturan */
+  .set-list{display:flex;flex-direction:column;gap:8px}
+  .set-item{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .set-row{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+  .set-ic{width:28px;height:28px;border-radius:8px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:none}
+  .set-ic svg{width:15px;height:15px}
+  .set-txt{flex:1;display:flex;flex-direction:column;gap:1px}
+  .set-txt small{color:var(--muted)}
+  .set-body{padding:0 12px 12px;display:flex;flex-direction:column;gap:6px}
+  .set-form{display:flex;flex-direction:column;gap:6px}
+  .set-body input,.set-body textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%}
+  .set-body textarea{height:60px;resize:vertical}
+  .set-body .err{margin:0;min-height:0}
+  .set-note{margin:0;color:var(--muted);line-height:1.5}
+  .set-ver{display:flex;justify-content:space-between;background:var(--bg);border-radius:8px;padding:7px 10px}
+  .btn:disabled{opacity:.6;cursor:default}
+
+  /* riwayat bentuk buku */
+  .rw{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}
+  .rw-head{padding:9px 12px;font-weight:700}
+  .chev{width:16px;height:16px;color:var(--muted);transition:transform .2s}
+  .chev.up{transform:rotate(180deg)}
+  .rw-filter{display:flex;gap:6px;align-items:center;padding:0 12px 8px}
+  .rw-sep{color:var(--muted)}
+  .rw-filter .datef{flex:1}
+  .rw-reset{border:1px solid var(--line);background:#fff;border-radius:6px;height:24px;padding:0 8px;font:inherit;cursor:pointer}
+  .buku{width:100%;border-collapse:collapse;table-layout:fixed}
+  .buku th,.buku td{padding:5px 4px;border-top:1px solid var(--line);text-align:center;vertical-align:middle}
+  .buku th{background:var(--bg);font-weight:600;color:var(--muted)}
+  .buku th.in,.buku td.in{color:var(--in)} .buku th.out,.buku td.out{color:var(--out)}
+  .buku td.ket{text-align:left;padding-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .buku td.num{font-variant-numeric:tabular-nums;font-weight:600}
+  .buku .aksi .del{border:0;background:none;color:#a5afb9;cursor:pointer;padding:2px 6px;font:inherit;font-weight:700}
+  .buku .aksi .del:hover{color:var(--out)}
+  .buku tfoot td{background:var(--bg);font-weight:700}
+  .buku tfoot td:first-child{text-align:left;padding-left:8px}
+  .buku td.empty{padding:16px 0}
+  .confirm{position:absolute;inset:0;background:#0f1f2a80;display:none;align-items:center;justify-content:center;padding:24px;z-index:8}
+  .confirm.open{display:flex}
+  .cf-box{background:#fff;border-radius:16px;padding:18px;width:100%;box-shadow:0 12px 30px #0004}
+  .cf-box h3{margin:0 0 10px;font-size:10px}
+  .cf-detail{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:10px;color:var(--muted);line-height:1.55}
+  .cf-detail b{color:var(--ink);font-size:10px}
+  .cf-detail .amt{font-weight:700;font-size:10px}
+  .cf-note{font-size:10px;color:var(--muted);margin:10px 0 14px}
+  .btn.danger{background:var(--out)}
+  .toast{position:absolute;left:16px;right:16px;bottom:58px;background:var(--ink);color:#fff;padding:11px 14px;border-radius:12px;
+    font-size:10px;opacity:0;transition:.25s;pointer-events:none;z-index:7}
+  .toast.show{opacity:1}
+
+  /* Di HP sungguhan: tanpa bingkai, layar penuh */
+  @media (max-width:500px){
+    body{background:var(--bg)}
+    .stage{width:100%;height:100%;gap:0}
+    .device{width:100%;height:100%;border-radius:0;box-shadow:none;zoom:1!important}
+    .res{display:none}
+    .statusbar{display:none}   /* status bar asli HP yang dipakai (atau disembunyikan mode layar penuh) */
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device" id="device">
+    <div class="screen">
+      <div class="statusbar"><span>09:41</span><span>●●● 4G ▮</span></div>
+      <div class="appbar"><h1><svg class="app-logo" width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#0b5a54"/><rect x="9" y="10" width="24" height="29" rx="3" fill="#fff7e6"/><rect x="9" y="10" width="5" height="29" rx="2" fill="#f59e0b"/><path d="M18 18h11M18 23h11M18 28h7" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/><ellipse cx="33" cy="32" rx="9" ry="7" transform="rotate(-20 33 32)" fill="#c08a4a"/><circle cx="30" cy="31" r="1" fill="#7a5328"/><circle cx="35" cy="34" r="1" fill="#7a5328"/><circle cx="36" cy="29" r=".8" fill="#7a5328"/></svg>Buku Kas - Kentang</h1>
+        <button type="button" class="note-btn" onclick="bukaBon()" aria-label="Catatan" title="Catatan">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        </button></div>
+      <div class="content" id="view"></div>
+    </div>
+    <nav class="bottomnav" id="nav">
+      <a href="#dashboard" data-v="dashboard"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>Dashboard</a>
+      <a href="#buku-kas" data-v="buku-kas"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span>Buku Kas</a>
+      <a href="#nota" data-v="nota"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>Nota</a>
+      <a href="#pengaturan" data-v="pengaturan"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Pengaturan</a>
+    </nav>
+
+    <button type="button" class="fab" id="fab" aria-label="Transaksi baru" onclick="bukaPop()">+</button>
+    <div class="pop" id="entryPop" role="dialog" aria-modal="true" aria-label="Transaksi baru"
+      onclick="if(event.target===this) tutupPop()">
+      <div class="pop-box">
+        <button type="button" class="pop-x" aria-label="Tutup" onclick="tutupPop()">×</button>
+        <div id="popBody"></div>
+      </div>
+    </div>
+    <input type="file" id="bkFile" accept=".json,application/json" hidden onchange="bacaFileBackup(this)">
+    <div class="pop" id="notaView" role="dialog" aria-modal="true" aria-label="Pratinjau nota"
+         onclick="if(event.target===this) tutupLihatNota()">
+      <div class="bon-box">
+        <img id="nvImg" class="nv-img" alt="">
+        <div class="entry-foot" style="margin-top:10px">
+          <button type="button" class="btn ghost sm" onclick="tutupLihatNota()">Tutup</button>
+          <button type="button" class="btn sm" id="nvSimpan">Simpan PNG</button>
+        </div>
+      </div>
+    </div>
+    <div class="pop" id="userPop" role="dialog" aria-modal="true" aria-labelledby="userTitle"
+         onclick="if(event.target===this) tutupUser()">
+      <div class="bon-box">
+        <h3 id="userTitle">Tambah user</h3>
+        <input id="userNama" class="user-input" placeholder="Nama user" maxlength="30" aria-label="Nama user"
+               onkeydown="if(event.key==='Enter') simpanUser()">
+        <div class="err" id="userErr"></div>
+        <div class="entry-foot" style="margin-top:8px">
+          <button type="button" class="btn ghost sm" onclick="tutupUser()">Batal</button>
+          <button type="button" class="btn sm" onclick="simpanUser()">Simpan</button>
+        </div>
+      </div>
+    </div>
+    <div class="pop" id="bonPop" role="dialog" aria-modal="true" aria-labelledby="bonTitle"
+      onclick="if(event.target===this) tutupBon()">
+      <div class="bon-box">
+        <h3 id="bonTitle">Catatan</h3>
+        <textarea id="bonTeks" placeholder="Contoh: Pak Andi bon 100.000, bayar akhir bulan"></textarea>
+        <div class="entry-foot" style="margin-top:8px">
+          <button type="button" class="btn ghost sm" onclick="tutupBon()">Batal</button>
+          <button type="button" class="btn sm" onclick="simpanBon()">Simpan</button>
+        </div>
+      </div>
+    </div>
+    <div class="confirm" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+      <div class="cf-box">
+        <h3 id="cfTitle">Hapus transaksi ini?</h3>
+        <div class="cf-detail" id="cfDetail"></div>
+        <p class="cf-note" id="cfNote">Transaksi yang dihapus tidak bisa dikembalikan dan saldo akan dihitung ulang.</p>
+        <div class="entry-foot">
+          <button type="button" class="btn ghost sm" id="cfNo">Batal</button>
+          <button type="button" class="btn sm danger" id="cfYes">Hapus</button>
+        </div>
+      </div>
+    </div>
+    <div class="cal" id="cal" role="dialog" aria-modal="true" aria-labelledby="calTitle">
+      <div class="cal-box">
+        <div class="cal-head">
+          <button type="button" class="cal-nav" id="calPrev" aria-label="Bulan sebelumnya">‹</button>
+          <span id="calTitle"></span>
+          <button type="button" class="cal-nav" id="calNext" aria-label="Bulan berikutnya">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-foot">
+          <button type="button" class="btn ghost sm" id="calCancel">Batal</button>
+          <button type="button" class="btn sm" id="calToday">Hari ini</button>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <div class="res">Preview 1080 × 1920 (360 × 640 dp)</div>
+</div>
+
+<script>
+// ---------- Data contoh ----------
+let seq = 100;
+// kas:'besar' = Buku Kas utama (nama lama dipertahankan agar backup lama tetap terbaca); kas:'u1' dst = kas user.
+let tx = [
+  {id:1, tgl:'2026-09-03', kas:'besar', jenis:'masuk',  kat:'Modal Awal',  ket:'Setoran pemilik', nominal:25000000},
+  {id:2, tgl:'2026-09-15', kas:'besar', jenis:'masuk',  kat:'Penjualan',   ket:'Penjualan September', nominal:8400000},
+  {id:3, tgl:'2026-09-28', kas:'besar', jenis:'keluar', kat:'Gaji',        ket:'Gaji karyawan', nominal:6500000},
+  {id:4, tgl:'2026-10-10', kas:'besar', jenis:'masuk',  kat:'Penjualan',   ket:'Penjualan Oktober', nominal:9700000},
+  {id:5, tgl:'2026-10-20', kas:'besar', jenis:'keluar', kat:'Listrik & Air', ket:'Tagihan Oktober', nominal:1250000},
+  {id:6, tgl:'2026-10-28', kas:'besar', jenis:'keluar', kat:'Gaji',        ket:'Gaji karyawan', nominal:6500000},
+  {id:7, tgl:'2026-11-12', kas:'besar', jenis:'masuk',  kat:'Penjualan',   ket:'Penjualan November', nominal:11200000},
+  {id:8, tgl:'2026-11-28', kas:'besar', jenis:'keluar', kat:'Gaji',        ket:'Gaji karyawan', nominal:6500000},
+  {id:19,tgl:'2026-12-06', kas:'besar', jenis:'masuk',  kat:'Penjualan',   ket:'Transfer pelanggan', nominal:4300000},
+  // Kas per user (kas = id user)
+  {id:30,tgl:'2026-11-02', kas:'u1', jenis:'masuk',  kat:'', ket:'Uang operasional', nominal:2000000},
+  {id:31,tgl:'2026-11-18', kas:'u1', jenis:'keluar', kat:'', ket:'Bensin & parkir', nominal:350000},
+  {id:32,tgl:'2026-12-03', kas:'u1', jenis:'keluar', kat:'', ket:'Beli ATK', nominal:180000},
+  {id:33,tgl:'2026-11-05', kas:'u2', jenis:'masuk',  kat:'', ket:'Uang operasional', nominal:1500000},
+  {id:34,tgl:'2026-11-25', kas:'u2', jenis:'keluar', kat:'', ket:'Konsumsi rapat', nominal:420000},
+  {id:35,tgl:'2026-12-01', kas:'u3', jenis:'masuk',  kat:'', ket:'Uang operasional', nominal:1000000},
+  {id:36,tgl:'2026-12-05', kas:'u3', jenis:'keluar', kat:'', ket:'Ongkos kirim', nominal:95000},
+];
+
+// Nota: baris Keterangan/Masuk/Keluar seperti transaksi; tidak memengaruhi saldo kas
+let notaSeq = 2;
+let nota = [
+  {id:1, tipe:'custom', tgl:'2026-12-02', items:[{ket:'Kertas HVS A4 2 rim', jenis:'keluar', n:110000}, {ket:'Tinta printer hitam', jenis:'keluar', n:85000}]},
+  {id:2, tipe:'burhan', tgl:'2026-12-06', kiriman:'Bromo', waring:39,
+   kentang:[{ket:'bc', harga:6500, kg:2786}, {ket:'bs', harga:5000, kg:410}],
+   biaya:[{ket:'Transport', n:750000}, {ket:'Bongkar', n:300000}]},
+];
+
+// Daftar user untuk pilihan saldo (contoh tetap untuk preview)
+let users = [{id:'u1', nama:'Andi'}, {id:'u2', nama:'Budi'}, {id:'u3', nama:'Sari'}];
+
+// Catatan Bon: teks bebas yang ditulis manual (tidak memengaruhi saldo)
+let bon = 'Toko Sinar Jaya – bon ATK 150.000, jatuh tempo 15/12\nPak Rudi pinjam 200.000';
+
+// ---------- Helper ----------
+const $ = id => document.getElementById(id);
+const rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+const tglID = s => new Date(s+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+const namaKas = kas => kas==='besar' ? 'Buku Kas' : (users.find(u=>u.id===kas)?.nama || kas);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today = '2026-12-08';
+const bulanIni = today.slice(0,7);
+
+const saldo = kas => tx.filter(t=>t.kas===kas).reduce((s,t)=> s + (t.jenis==='masuk'?t.nominal:-t.nominal), 0);
+const sumBy = f => tx.filter(f).reduce((s,t)=>s+t.nominal,0);
+const sortDesc = list => [...list].sort((a,b)=>b.tgl.localeCompare(a.tgl)||b.id-a.id);
+const totals = list => ({
+  masuk: list.filter(t=>t.jenis==='masuk').reduce((s,t)=>s+t.nominal,0),
+  keluar: list.filter(t=>t.jenis==='keluar').reduce((s,t)=>s+t.nominal,0)});
+
+// ---------- Skala bingkai HP agar muat di layar ----------
+function fit(){
+  const d = $('device');
+  // zoom (bukan transform) supaya ukuran tata letak ikut mengecil/membesar
+  d.style.zoom = innerWidth <= 500 ? '' : Math.min(1.25, (innerHeight-60)/640, (innerWidth-40)/360);
+}
+addEventListener('resize', fit);
+
+// ---------- Routing ----------
+const state = {};
+const views = {
+  'dashboard': ['Dashboard', renderDashboard],
+  'buku-kas': ['Buku Kas', renderKasBesar],
+  'nota':     ['Nota', renderNota],
+  'pengaturan':['Pengaturan', renderPengaturan],
+};
+let current = 'dashboard';
+function route(){
+  simpanLokal();
+  current = views[location.hash.slice(1)] ? location.hash.slice(1) : 'dashboard';
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active', a.dataset.v===current));
+  views[current][1]();
+  // Tombol + melayang di Buku Kas dan Nota; isi pop-up ikut digambar ulang bila sedang terbuka
+  const adaFab = current==='buku-kas' || current==='nota';
+  $('device').classList.toggle('ada-fab', adaFab);
+  if(!adaFab) tutupPop();
+  else if($('entryPop').classList.contains('open')){ $('popBody').innerHTML = formPop(); hitungFormBurhan(); }
+}
+addEventListener('hashchange', ()=>{
+  route(); $('view').scrollTop=0;
+  // Setiap kali Dashboard dibuka, ambil stok terbaru (data lama tetap tampil selama memuat)
+  if(current==='dashboard' && state.stok.status!=='memuat') muatStok();
+});
+
+// ---------- Pop-up Catatan Bon ----------
+function bukaBon(){
+  $('bonTeks').value = bon;
+  $('bonPop').classList.add('open');
+  setTimeout(()=>$('bonTeks').focus(), 50);
+}
+function tutupBon(){ $('bonPop').classList.remove('open'); }   // Batal: perubahan tidak disimpan
+function simpanBon(){
+  bon = $('bonTeks').value;
+  tutupBon(); toast('Catatan disimpan'); route();
+}
+addEventListener('keydown', e=>{ if(e.key==='Escape' && $('bonPop').classList.contains('open')) tutupBon(); });
+
+// ---------- Pop-up Transaksi baru (Buku Kas) ----------
+const formPop = () => current!=='nota' ? entryForm(state.kas)
+  : state.notaTipe==='burhan' ? burhanForm() : state.notaTipe==='custom' ? notaForm() : notaPilih();
+function bukaPop(){
+  state.notaTipe = null;            // di halaman Nota, + selalu mulai dari pilihan jenis nota
+  if(state.notaEdit) bersihkanNotaEdit();   // sisa isian dari mode edit tidak ikut ke nota baru
+  $('popBody').innerHTML = formPop();
+  $('entryPop').classList.add('open');
+  setTimeout(()=>$('popBody').querySelector('[data-f="ket"]')?.focus(), 50);
+}
+function tutupPop(){ $('entryPop').classList.remove('open'); }   // isian tetap tersimpan sebagai draft
+
+// ---------- Riwayat bentuk buku ----------
+// Selalu tampil. Filter tanggal kosong = semua tanggal.
+state.dari = ''; state.sampai = '';
+const tglPendek = s => `${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(2,4)}`;
+const angkaID = n => n ? Math.round(n).toLocaleString('id-ID') : '';
+const sortAsc = list => [...list].sort((a,b)=>a.tgl.localeCompare(b.tgl)||a.id-b.id);
+
+function riwayat(list){
+  const head = `<div class="rw-head">Riwayat (${list.length})</div>`;
+
+  const rows = sortAsc(list.filter(t=>(!state.dari || t.tgl>=state.dari) && (!state.sampai || t.tgl<=state.sampai)));
+  const {masuk, keluar} = totals(rows);
+  const adaFilter = state.dari || state.sampai;
+  return `<div class="rw">${head}
+    <div class="rw-filter">
+      ${dateField('dari', 'Dari tanggal')}
+      <span class="rw-sep">–</span>
+      ${dateField('sampai', 'Sampai tanggal')}
+      ${adaFilter?`<button type="button" class="rw-reset" onclick="state.dari=state.sampai='';route()">Reset</button>`:''}
+    </div>
+    <table class="buku">
+      <colgroup><col style="width:50px"><col><col style="width:60px"><col style="width:60px"><col style="width:32px"></colgroup>
+      <thead><tr><th>Tanggal</th><th>Keterangan</th><th class="in">Masuk</th><th class="out">Keluar</th><th>Aksi</th></tr></thead>
+      <tbody>${rows.length ? rows.map(t=>`<tr>
+        <td>${tglPendek(t.tgl)}</td>
+        <td class="ket">${esc(t.ket||t.kat)}</td>
+        <td class="num in">${t.jenis==='masuk'?angkaID(t.nominal):''}</td>
+        <td class="num out">${t.jenis==='keluar'?angkaID(t.nominal):''}</td>
+        <td class="aksi"><button class="del" title="Hapus" onclick="hapus(${t.id})">×</button></td></tr>`).join('')
+        : `<tr><td colspan="5" class="empty">Tidak ada transaksi${adaFilter?' pada tanggal ini':''}.</td></tr>`}</tbody>
+      <tfoot><tr><td colspan="2">Jumlah</td><td class="num in">${angkaID(masuk)||'0'}</td><td class="num out">${angkaID(keluar)||'0'}</td><td></td></tr></tfoot>
+    </table></div>`;
+}
+
+// ---------- Dashboard ----------
+// Dashboard sengaja dikosongkan dulu; isinya menyusul
+// ---------- Dashboard: Stok Kentang Mentah Brambang ----------
+// Sumber: sistem.ngemildiidapur.com → GET /api/stok-kentang (endpoint baca-saja khusus aplikasi ini,
+// dijaga header X-Api-Key = secret STOK_API_KEY di Cloudflare). Isinya hanya 4 field gudang.
+// Di preview claude.ai semua permintaan ke situs lain diblokir, jadi data hanya tampil di aplikasi asli.
+// Kunci API TIDAK ditulis di sini (kode ini publik di GitHub): diisi sekali di Pengaturan → Kunci API stok,
+// lalu disimpan di HP ini saja (localStorage).
+const API_STOK = { url: 'https://sistem.ngemildiidapur.com/api/stok-kentang' };
+const KUNCI_LS = 'bkk-stok-key';
+const ambilLS = k => { try{ return localStorage.getItem(k) || ''; }catch(_){ return ''; } };
+const kunciStok = () => ambilLS(KUNCI_LS);
+// Jawaban API → isi kartu. Angka dari server berupa teks ("4533"); teks kosong = belum diisi.
+const angkaApi = v => v===null || v===undefined || String(v).trim()==='' ? NaN : Number(String(v).replace(/[^\d.-]/g,''));
+const bacaStok = d => ({
+  tanggal: String(d.updateSisaKentangMentah || d.tanggal || '').trim(),
+  sisaKg:  angkaApi(d.sisaKentangMentah),
+  waring:  angkaApi(d.sisaWaring),
+});
+
+state.stok = {status:'awal', data:null, pesan:''};   // awal | memuat | ok | gagal | belum-diatur
+async function muatStok(){
+  if(!kunciStok()){
+    state.stok = {status:'belum-diatur', data:null, pesan:'Kunci API stok belum diisi. Isi di Pengaturan → Kunci API stok.'};
+    if(current==='dashboard') route(); return;
+  }
+  state.stok = {...state.stok, status:'memuat', pesan:'Memuat data…'}; route();
+  try{
+    const r = await fetch(API_STOK.url, {headers:{'X-Api-Key':kunciStok()}, cache:'no-store'});
+    const j = await r.json().catch(()=>null);
+    if(!j?.ok) throw new Error(j?.error || `server menjawab ${r.status}`);
+    state.stok = {status:'ok', data:bacaStok(j.data || {}), pesan:''};
+  }catch(e){
+    const diblokir = e instanceof TypeError;   // fetch ditolak browser: CORS / preview / offline
+    state.stok = {status:'gagal', data:state.stok.data, pesan: diblokir
+      ? 'Tidak bisa terhubung ke sistem.ngemildiidapur.com (diblokir browser atau tidak ada internet).'
+      : `Gagal mengambil data: ${e.message.replace(/\.+$/,'')}.`};
+  }
+  if(current==='dashboard') route();
+}
+
+function renderDashboard(){
+  if(state.stok.status==='awal'){ state.stok.status = 'memuat'; setTimeout(muatStok); }
+  const {status, data, pesan} = state.stok;
+  const angkaStok = (n, satuan='') => data && Number.isFinite(n) ? `${n.toLocaleString('id-ID')}${satuan}` : '–';
+  $('view').innerHTML = `<div class="hero stok">
+    <h2>Stok Kentang Mentah Brambang</h2>
+    <div class="stok-angka">
+      <div><span>Sisa Kentang</span><b>${angkaStok(data?.sisaKg, ' kg')}</b></div>
+      <div><span>Waring</span><b>${angkaStok(data?.waring)}</b></div>
+    </div>
+    <div class="stok-kaki"><span>Update: ${data?.tanggal ? esc(data.tanggal) : '–'}</span>
+      <button type="button" class="stok-reload" onclick="muatStok()" ${status==='memuat'?'disabled':''} aria-label="Muat ulang" title="Muat ulang">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+      </button></div>
+    ${pesan ? `<p class="stok-pesan ${status}">${esc(pesan)}</p>` : ''}
+  </div>
+  ${kartuSaldoBukuKas()}
+  ${kartuSaldoUser()}`;
+}
+
+// Kartu saldo Buku Kas utama, gaya sama dengan kartu saldo user
+function kartuSaldoBukuKas(){
+  const s = saldo('besar');
+  return `<div class="hero su">
+    <h2>Saldo Buku Kas</h2>
+    <button type="button" class="su-row" onclick="bukaKasUser('besar')" aria-label="Buka Buku Kas">
+      <span>Buku Kas</span><b class="${s<0?'minus':''}">${rp(s)}</b></button>
+  </div>`;
+}
+// Kartu saldo akhir tiap user (gaya B: satu kotak per user); klik membuka Buku Kas user tsb
+function kartuSaldoUser(){
+  return `<div class="hero su">
+    <h2>Saldo User</h2>
+    ${users.length ? users.map(u=>{ const s = saldo(u.id);
+      return `<button type="button" class="su-row" onclick="bukaKasUser('${u.id}')" aria-label="Buka Buku Kas ${esc(u.nama)}">
+        <span>${esc(u.nama)}</span><b class="${s<0?'minus':''}">${rp(s)}</b></button>`; }).join('')
+      : '<p class="su-kosong">Belum ada user.</p>'}
+  </div>`;
+}
+function bukaKasUser(id){ state.kas = id; state.dari = state.sampai = ''; location.hash = 'buku-kas'; }
+
+// ---------- Nota ----------
+// Nota Custom: items [{ket, jenis:'masuk'|'keluar', n}] seperti transaksi.
+// Nota Burhan: {kiriman, waring, kentang:[{ket, harga, kg}], biaya:[{ket, n}]} seperti tabel kentang.
+// Nota Burhan diberi akhiran asal kiriman: NT-003-Dieng (hanya nilai dari daftar KIRIMAN)
+const noNota = n => 'NT-' + String(n.id).padStart(3,'0')
+  + (n.tipe==='burhan' && KIRIMAN.includes(n.kiriman) ? '-' + n.kiriman : '');
+const NAMA_TIPE = {burhan:'Nota Burhan', custom:'Nota Custom'};
+const jumlahNota = n => ({
+  masuk:  n.items.filter(i=>i.jenis==='masuk').reduce((a,i)=>a+i.n, 0),
+  keluar: n.items.filter(i=>i.jenis!=='masuk').reduce((a,i)=>a+i.n, 0),
+});
+// Hitungan Nota Burhan (dipakai form, kartu, dan PNG agar angkanya selalu sama)
+function hitungBurhan(kentang, biaya){
+  const totalHarga = kentang.reduce((a,r)=>a + r.harga*r.kg, 0);
+  const totalKg    = kentang.reduce((a,r)=>a + r.kg, 0);
+  const totalBiaya = biaya.reduce((a,r)=>a + r.n, 0);
+  return {totalHarga, totalKg, rata: totalKg ? totalHarga/totalKg : 0, totalBiaya, semua: totalHarga + totalBiaya};
+}
+// Backup lama: nota tanpa tipe = Custom; item tanpa jenis = Keluar.
+const rapikanNota = n => n.tipe==='burhan' && Array.isArray(n.kentang)
+  ? {...n, kiriman: typeof n.kiriman==='string' ? n.kiriman : '', biaya: Array.isArray(n.biaya) ? n.biaya : []}
+  : {...n, tipe:'custom', items:(n.items||[]).map(i=>({ket:i.ket, jenis:i.jenis==='masuk'?'masuk':'keluar', n:i.n}))};
+
+const IKON_EDIT = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`;
+const IKON_MATA = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+function kartuCustom(n){
+  const j = jumlahNota(n);
+  return `<div class="nota-row head"><span>Keterangan</span><span class="in">Masuk</span><span class="out">Keluar</span></div>
+    ${n.items.map(i=>`<div class="nota-row"><span>${esc(i.ket)}</span>
+      <span class="in">${i.jenis==='masuk'?angkaID(i.n):''}</span><span class="out">${i.jenis!=='masuk'?angkaID(i.n):''}</span></div>`).join('')}
+    <div class="nota-row foot"><span>Jumlah</span><span class="in">${angkaID(j.masuk)||'0'}</span><span class="out">${angkaID(j.keluar)||'0'}</span></div>`;
+}
+function kartuBurhan(n){
+  const h = hitungBurhan(n.kentang, n.biaya);
+  return `<div class="bk">
+    <div class="b-band kirim"><span>Kiriman</span><b>${esc(n.kiriman||'-')}</b></div>
+    <div class="b-band blue"><span>Total Waring Yang Datang</span><b>${angkaID(n.waring)||'0'} waring</b></div>
+    <div class="bk-k head"><span>Keterangan</span><span>Harga</span><span>Kg</span><span>Total</span></div>
+    ${n.kentang.map(r=>`<div class="bk-k"><span>${esc(r.ket)||'-'}</span><span>${angkaID(r.harga)}</span><span>${angkaID(r.kg)}</span><span>${angkaID(r.harga*r.kg)}</span></div>`).join('')}
+    <div class="b-band green"><span>Total Harga Kentang</span><b>${rp(h.totalHarga)}</b></div>
+    <div class="b-band green"><span>Total Kentang</span><b>${angkaID(h.totalKg)||'0'} kg</b></div>
+    <div class="b-band orange"><span>Harga Rata-rata / Kg</span><b>${rp(h.rata)}</b></div>
+    <div class="bk-b head"><span>Biaya Lain</span><span>Nominal</span></div>
+    ${n.biaya.length ? n.biaya.map(r=>`<div class="bk-b"><span>${esc(r.ket)}</span><span>${angkaID(r.n)}</span></div>`).join('')
+                     : `<div class="bk-b"><span>-</span><span></span></div>`}
+    <div class="b-band green"><span>Total Biaya Lain</span><b>${rp(h.totalBiaya)}</b></div>
+    <div class="b-band pink"><span>Total Semua</span><b>${rp(h.semua)}</b></div>
+  </div>`;
+}
+
+// Kartu nota tertutup secara default; yang dibuka diingat selama halaman terbuka
+state.notaBuka = new Set();
+function toggleNota(id){ state.notaBuka.has(id) ? state.notaBuka.delete(id) : state.notaBuka.add(id); route(); }
+// Ringkasan satu baris untuk kartu yang tertutup
+function ringkasNota(n){
+  if(n.tipe==='burhan') return `<b class="nota-sum">${rp(hitungBurhan(n.kentang, n.biaya).semua)}</b>`;
+  const j = jumlahNota(n);
+  return `<span class="nota-sum">${j.masuk?`<b class="in">+${angkaID(j.masuk)}</b> `:''}${j.keluar?`<b class="out">−${angkaID(j.keluar)}</b>`:''}</span>`;
+}
+
+function renderNota(){
+  const list = [...nota].sort((a,b)=>b.tgl.localeCompare(a.tgl)||b.id-a.id);
+  $('view').innerHTML = list.length ? `<div class="nota-list">${list.map(n=>{ const buka = state.notaBuka.has(n.id); return `
+    <div class="nota-card${buka?' buka':''}">
+      <button type="button" class="nota-top" aria-expanded="${buka}" onclick="toggleNota(${n.id})">
+        <span class="nota-id"><b>${noNota(n)}</b> <small class="nota-tipe">${NAMA_TIPE[n.tipe]||NAMA_TIPE.custom}</small><br><small class="nota-tgl">${tglPanjang(n.tgl)}</small></span>
+        ${ringkasNota(n)}
+        <svg class="chev ${buka?'up':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      ${buka ? `<div class="nota-isi">
+      ${n.tipe==='burhan' ? kartuBurhan(n) : kartuCustom(n)}
+      <div class="nota-act">
+        <button type="button" class="btn ghost sm eye" onclick="lihatNota(${n.id})" aria-label="Pratinjau ${noNota(n)}" title="Pratinjau">${IKON_MATA}</button>
+        <button type="button" class="btn ghost sm eye" onclick="editNota(${n.id})" aria-label="Edit ${noNota(n)}" title="Edit">${IKON_EDIT}</button>
+        <button type="button" class="btn ghost sm" onclick="hapusNota(${n.id})">Hapus</button>
+        <button type="button" class="btn sm" onclick="eksporNotaPNG(${n.id})">Ekspor PNG</button>
+      </div></div>` : ''}
+    </div>`; }).join('')}</div>`
+    : `<p class="empty">Belum ada nota. Tekan + untuk membuat nota.</p>`;
+}
+
+// ----- Pilih jenis nota -----
+state.notaTipe = null;                  // 'burhan' | 'custom' | null (belum dipilih)
+function notaPilih(){
+  return `<div class="entry nota-pilih"><h3>Pilih jenis nota</h3>
+    <button type="button" class="btn" onclick="pilihNota('burhan')">Nota Burhan</button>
+    <button type="button" class="btn ghost" onclick="pilihNota('custom')">Nota Custom</button></div>`;
+}
+function pilihNota(tipe){
+  state.notaTipe = tipe;
+  $('popBody').innerHTML = formPop();
+  if(tipe==='burhan') hitungFormBurhan();
+  setTimeout(()=>$('popBody').querySelector(tipe==='burhan' ? '[data-b="waring"]' : '[data-f="ket"]')?.focus(), 50);
+}
+// Saat edit, jenis nota tidak bisa diganti (tombol ‹ disembunyikan)
+const judulForm = tipe => state.notaEdit ? `<h3>Edit ${NAMA_TIPE[tipe]} · ${noNota(nota.find(x=>x.id===state.notaEdit) || {id:state.notaEdit})}</h3>`
+  : `<h3><button type="button" class="nota-back" onclick="state.notaTipe=null;route()" aria-label="Ganti jenis nota">‹</button>${NAMA_TIPE[tipe]}</h3>`;
+
+// ----- Edit nota: form diisi dari data nota, Simpan menimpa nota yang sama -----
+state.notaEdit = null;                  // id nota yang sedang diedit
+const teksAngka = n => n ? Number(n).toLocaleString('id-ID') : '';
+function editNota(id){
+  const n = nota.find(x=>x.id===id); if(!n) return;
+  state.notaEdit = id; state.notaTipe = n.tipe==='burhan' ? 'burhan' : 'custom';
+  state.tgl.nota = n.tgl;
+  if(state.notaTipe==='burhan') state.notaB = {
+    kiriman: n.kiriman || '',
+    waring: teksAngka(n.waring),
+    kentang: n.kentang.map(r=>({ket:r.ket, harga:teksAngka(r.harga), kg:teksAngka(r.kg)})),
+    biaya: n.biaya.length ? n.biaya.map(r=>({ket:r.ket, n:teksAngka(r.n)})) : [bRowKosong()],
+  };
+  else state.draft.nota = n.items.map(i=>({ket:i.ket, masuk:i.jenis==='masuk'?teksAngka(i.n):'', keluar:i.jenis!=='masuk'?teksAngka(i.n):''}));
+  $('popBody').innerHTML = formPop(); hitungFormBurhan();
+  $('entryPop').classList.add('open');
+}
+function bersihkanNotaEdit(){
+  state.notaEdit = null; state.notaB = burhanKosong(); delete state.draft.nota; delete state.tgl.nota;
+}
+// Simpan nota baru, atau timpa nota yang sedang diedit (nomor nota tetap)
+function simpanNotaData(data){
+  let n;
+  if(state.notaEdit){
+    const i = nota.findIndex(x=>x.id===state.notaEdit);
+    n = nota[i] = {id:state.notaEdit, ...data};
+    bersihkanNotaEdit(); toast(`Nota ${noNota(n)} diperbarui`);
+  } else {
+    n = {id:++notaSeq, ...data}; nota.push(n);
+    toast(`Nota ${noNota(n)} tersimpan`);
+  }
+  state.notaTipe = null; tutupPop(); route();
+  return n;
+}
+
+// ----- Nota Custom: form Transaksi baru apa adanya -----
+function notaForm(){
+  return entryForm('nota').replace('<h3>Transaksi baru</h3>', judulForm('custom'))
+    .replace('data-act="simpan">Simpan<', 'data-act="simpan">Simpan &amp; Unduh PNG<');
+}
+function simpanNota(){
+  const err = m => { $('entryErr').textContent = m; };
+  const items = [];
+  for(const [i,r] of draftOf('nota').entries()){
+    const m = angka(r.masuk), k = angka(r.keluar), ket = r.ket.trim();
+    if(!ket && !m && !k) continue;                 // baris kosong dilewati
+    if(m && k) return err(`Baris ${i+1}: isi Masuk atau Keluar saja, jangan keduanya.`);
+    if(!m && !k) return err(`Baris ${i+1}: nominal Masuk/Keluar belum diisi.`);
+    items.push({ket: ket || (m ? 'Pemasukan' : 'Pengeluaran'), jenis: m ? 'masuk' : 'keluar', n: m || k});
+  }
+  if(!items.length) return err('Isi minimal satu baris.');
+  delete state.draft.nota;
+  const n = simpanNotaData({tipe:'custom', tgl:state.tgl.nota||today, items});
+  eksporNotaPNG(n.id, `Nota ${noNota(n)} tersimpan · `);   // Simpan = simpan + unduh PNG
+}
+
+// ----- Nota Burhan: tabel kentang + biaya lain, semua total dihitung otomatis -----
+const kRowKosong = () => ({ket:'', harga:'', kg:''});
+const bRowKosong = () => ({ket:'', n:''});
+const burhanKosong = () => ({kiriman:'', waring:'', kentang:Array.from({length:3}, kRowKosong), biaya:Array.from({length:1}, bRowKosong)});
+state.notaB = burhanKosong();
+const angkaB = d => ({
+  kentang: d.kentang.map(r=>({ket:r.ket.trim(), harga:angka(r.harga), kg:angka(r.kg)})),
+  biaya:   d.biaya.map(r=>({ket:r.ket.trim(), n:angka(r.n)})),
+});
+
+const KIRIMAN = ['Bromo', 'Dieng', 'Ngantang'];   // asal kiriman kentang
+function burhanForm(){
+  const d = state.notaB;
+  return `<div class="bform">
+    <div class="entry-head">${judulForm('burhan')}${dateField('tgl:nota', 'Tanggal nota')}</div>
+    <div class="b-band kirim"><span>Kiriman</span>
+      <select data-b="kiriman" aria-label="Kiriman">
+        <option value=""${d.kiriman?'':' selected'}></option>
+        ${KIRIMAN.map(k=>`<option${d.kiriman===k?' selected':''}>${k}</option>`).join('')}
+      </select></div>
+    <div class="b-band blue"><span>Total Waring Yang Datang</span>
+      <input data-b="waring" class="nom" inputmode="numeric" value="${esc(d.waring)}" aria-label="Total waring yang datang"><span>waring</span></div>
+    <div class="b-k b-head"><span>Keterangan</span><span>Harga</span><span>Jumlah kg</span><span>Total</span><span></span></div>
+    ${d.kentang.map((r,i)=>`<div class="b-k" data-sec="kentang" data-i="${i}">
+      <input data-f="ket" value="${esc(r.ket)}" aria-label="Keterangan kentang baris ${i+1}">
+      <input data-f="harga" class="nom" inputmode="numeric" value="${esc(r.harga)}" aria-label="Harga baris ${i+1}">
+      <input data-f="kg" class="nom" inputmode="numeric" value="${esc(r.kg)}" aria-label="Jumlah kg baris ${i+1}">
+      <span class="b-tot" data-tot="${i}"></span>
+      <button type="button" class="rm" data-bact="rm" title="Hapus baris">×</button></div>`).join('')}
+    <button type="button" class="b-add" data-bact="add" data-sec="kentang">+ Tambah baris</button>
+    <div class="b-band green"><span>Total Harga Kentang</span><b id="bTH"></b></div>
+    <div class="b-band green"><span>Total Kentang</span><b id="bTK"></b></div>
+    <div class="b-band orange"><span>Harga Rata-rata / Kg</span><b id="bRata"></b></div>
+    <div class="b-b b-head gap"><span>Biaya Lain</span><span>Nominal</span><span></span></div>
+    ${d.biaya.map((r,i)=>`<div class="b-b" data-sec="biaya" data-i="${i}">
+      <input data-f="ket" value="${esc(r.ket)}" aria-label="Biaya lain baris ${i+1}">
+      <input data-f="n" class="nom" inputmode="numeric" value="${esc(r.n)}" aria-label="Nominal baris ${i+1}">
+      <button type="button" class="rm" data-bact="rm" title="Hapus baris">×</button></div>`).join('')}
+    <button type="button" class="b-add" data-bact="add" data-sec="biaya">+ Tambah biaya</button>
+    <div class="b-band green"><span>Total Biaya Lain</span><b id="bTB"></b></div>
+    <div class="b-band pink gap"><span>Total Semua</span><b id="bTS"></b></div>
+    <div class="err" id="entryErr"></div>
+    <div class="entry-foot"><button type="button" class="btn sm" data-bact="simpan">Simpan &amp; Unduh PNG</button></div>
+  </div>`;
+}
+// Isi ulang angka-angka total tanpa menggambar ulang form (supaya kursor tidak lompat)
+function hitungFormBurhan(){
+  if(!document.querySelector('.bform')) return;
+  const {kentang, biaya} = angkaB(state.notaB), h = hitungBurhan(kentang, biaya);
+  document.querySelectorAll('.bform [data-tot]').forEach(el=>{ const r = kentang[+el.dataset.tot]; el.textContent = r.harga*r.kg ? angkaID(r.harga*r.kg) : ''; });
+  $('bTH').textContent = rp(h.totalHarga); $('bTK').textContent = `${angkaID(h.totalKg)||'0'} kg`;
+  $('bRata').textContent = rp(h.rata); $('bTB').textContent = rp(h.totalBiaya); $('bTS').textContent = rp(h.semua);
+}
+$('device').addEventListener('input', e=>{
+  if(!e.target.closest('.bform')) return;
+  const el = e.target, f = el.dataset.f;
+  if(el.classList.contains('nom')){ const n = el.value.replace(/\D/g,''); el.value = n ? Number(n).toLocaleString('id-ID') : ''; }
+  if(el.dataset.b) state.notaB[el.dataset.b] = el.value;   // waring / kiriman
+  else { const row = el.closest('[data-sec]'); state.notaB[row.dataset.sec][+row.dataset.i][f] = el.value; }
+  hitungFormBurhan();
+});
+$('device').addEventListener('click', e=>{
+  const btn = e.target.closest('.bform [data-bact]'); if(!btn) return;
+  const row = btn.closest('[data-sec]'), sec = (row||btn).dataset.sec;
+  switch(btn.dataset.bact){
+    case 'rm':  { const list = state.notaB[sec]; list.splice(+row.dataset.i, 1);
+                  if(!list.length) list.push(sec==='kentang' ? kRowKosong() : bRowKosong()); route(); break; }
+    case 'add': state.notaB[sec].push(sec==='kentang' ? kRowKosong() : bRowKosong()); route();
+                [...document.querySelectorAll(`.bform [data-sec="${sec}"] [data-f="ket"]`)].pop()?.focus(); break;
+    case 'simpan': simpanBurhan(); break;
+  }
+});
+function simpanBurhan(){
+  const err = m => { $('entryErr').textContent = m; };
+  const {kentang, biaya} = angkaB(state.notaB);
+  if(!KIRIMAN.includes(state.notaB.kiriman)){ $('popBody').querySelector('[data-b="kiriman"]')?.focus(); return err('Kiriman wajib dipilih.'); }
+  if(!angka(state.notaB.waring)){ $('popBody').querySelector('[data-b="waring"]')?.focus(); return err('Total Waring Yang Datang wajib diisi.'); }
+  const k = [], b = [];
+  for(const [i,r] of kentang.entries()){
+    if(!r.ket && !r.harga && !r.kg) continue;      // baris kosong dilewati
+    if(!r.harga) return err(`Baris kentang ${i+1}: harga belum diisi.`);
+    if(!r.kg)    return err(`Baris kentang ${i+1}: jumlah kg belum diisi.`);
+    k.push(r);
+  }
+  if(!k.length) return err('Isi minimal satu baris kentang.');
+  for(const [i,r] of biaya.entries()){
+    if(!r.ket && !r.n) continue;
+    if(!r.n) return err(`Biaya lain baris ${i+1}: nominal belum diisi.`);
+    b.push({ket: r.ket || 'Biaya lain', n: r.n});
+  }
+  const waring = angka(state.notaB.waring), kiriman = state.notaB.kiriman;
+  state.notaB = burhanKosong();
+  const n = simpanNotaData({tipe:'burhan', tgl:state.tgl.nota||today, kiriman, waring, kentang:k, biaya:b});
+  eksporNotaPNG(n.id, `Nota ${noNota(n)} tersimpan · `);   // Simpan = simpan + unduh PNG
+}
+
+// ----- Pratinjau & hapus -----
+function lihatNota(id){
+  const n = nota.find(x=>x.id===id); if(!n) return;
+  $('nvImg').src = gambarNota(n).toDataURL('image/png');
+  $('nvImg').alt = `Pratinjau ${noNota(n)}`;
+  $('nvSimpan').onclick = ()=>{ tutupLihatNota(); eksporNotaPNG(id); };
+  $('notaView').classList.add('open');
+  $('nvSimpan').focus();
+}
+function tutupLihatNota(){ $('notaView').classList.remove('open'); }
+addEventListener('keydown', e=>{ if(e.key==='Escape' && $('notaView').classList.contains('open')) tutupLihatNota(); });
+
+function hapusNota(id){
+  const n = nota.find(x=>x.id===id); if(!n) return;
+  let ringkas;
+  if(n.tipe==='burhan') ringkas = `<b>Total semua ${rp(hitungBurhan(n.kentang, n.biaya).semua)}</b>`;
+  else { const j = jumlahNota(n); ringkas = `<span class="amt in">Masuk ${rp(j.masuk)}</span> · <span class="amt out">Keluar ${rp(j.keluar)}</span>`; }
+  konfirmasi('Hapus nota ini?',
+    `<b>${noNota(n)}</b> · ${NAMA_TIPE[n.tipe]||NAMA_TIPE.custom}<br>${tglID(n.tgl)}<br>${ringkas}`,
+    'Nota yang dihapus tidak bisa dikembalikan. Saldo kas tidak berubah.',
+    ()=>{ nota = nota.filter(x=>x.id!==id); toast('Nota dihapus'); });
+}
+
+// ----- Gambar PNG -----
+// Nota digambar ulang di <canvas> (bukan screenshot layar). Gambar yang sama dipakai
+// untuk pratinjau (ikon mata) dan untuk file PNG yang diunduh.
+function kanvasNota(n, tinggi, isi){
+  const W = 360, S = 3, P = 20;
+  const c = document.createElement('canvas'); c.width = W*S; c.height = tinggi*S;
+  const g = c.getContext('2d'); g.scale(S,S);
+  const font = getComputedStyle(document.body).fontFamily;
+  const t = {
+    W, P, g,
+    f: (w, px) => g.font = `${w} ${px}px ${font}`,
+    teks: (s, x, y, warna, rata='left') => { g.fillStyle = warna; g.textAlign = rata; g.fillText(s, x, y); g.textAlign = 'left'; },
+    potong: (s, max) => { if(g.measureText(s).width<=max) return s;
+      while(s && g.measureText(s+'…').width>max) s = s.slice(0,-1); return s+'…'; },
+    kotak: (warna, y, h) => { g.fillStyle = warna; g.fillRect(P, y, W-2*P, h); },
+  };
+  g.fillStyle = '#fff'; g.fillRect(0,0,W,tinggi);
+  g.fillStyle = '#0f766e'; g.fillRect(0,0,W,56);
+  t.f(700,15); t.teks('NOTA', P, 26, '#fff');
+  t.f(600,10); g.globalAlpha = .85; t.teks(`Buku Kas - Kentang · ${NAMA_TIPE[n.tipe]||NAMA_TIPE.custom}`, P, 43, '#fff'); g.globalAlpha = 1;
+  t.f(400,10); t.teks('No. Nota', P, 82, '#1c2430'); t.f(700,10); t.teks(noNota(n), 90, 82, '#1c2430');
+  t.f(400,10); t.teks('Tanggal', P, 98, '#1c2430');  t.f(700,10); t.teks(tglPanjang(n.tgl), 90, 98, '#1c2430');
+  const yAkhir = isi(t, 122);
+  t.f(400,9); t.teks('Terima kasih', W/2, yAkhir + 26, '#6b7684', 'center');
+  return c;
+}
+const gambarNota = n => n.tipe==='burhan' ? gambarBurhan(n) : gambarCustom(n);
+
+function gambarCustom(n){
+  const ROW = 22, IN = '#15803d', OUT = '#c2410c', j = jumlahNota(n);
+  return kanvasNota(n, 122 + (n.items.length+2)*ROW + 50, ({W, P, f, teks, potong, kotak}, y)=>{
+    const xK = W-P-6, xM = W-P-86;
+    kotak('#f2f4f6', y-14, 20);
+    f(600,10); teks('Keterangan', P+6, y, '#6b7684'); teks('Masuk', xM, y, IN, 'right'); teks('Keluar', xK, y, OUT, 'right');
+    y += ROW;
+    n.items.forEach(i=>{
+      f(400,10); teks(potong(i.ket, xM-80-(P+6)), P+6, y, '#1c2430');
+      teks(angkaID(i.n), i.jenis==='masuk' ? xM : xK, y, i.jenis==='masuk' ? IN : OUT, 'right');
+      y += ROW;
+    });
+    kotak('#e6eaee', y-13, 1);
+    y += 6; f(700,11); teks('Jumlah', P+6, y, '#1c2430');
+    teks(angkaID(j.masuk)||'0', xM, y, IN, 'right'); teks(angkaID(j.keluar)||'0', xK, y, OUT, 'right');
+    return y;
+  });
+}
+
+function gambarBurhan(n){
+  const ROW = 20, h = hitungBurhan(n.kentang, n.biaya);
+  const nB = Math.max(n.biaya.length, 1);
+  const tinggi = 122 + ROW*(1 + 1 + 1 + n.kentang.length + 3) + 14 + ROW*(1 + nB + 1) + 14 + ROW + 40;
+  const WARNA = {kirim:'#eef1f4', blue:'#c9daf8', head:'#e5e7eb', green:'#b6dcae', orange:'#f5d27a', pink:'#f1b8b8', ink:'#1c2430'};
+  return kanvasNota(n, tinggi, ({W, P, f, teks, potong, kotak}, y)=>{
+    y -= 14;                                         // y = tepi atas baris
+    const x1 = P+6, xH = P+150, xKg = P+212, xT = W-P-6;   // tepi kanan kolom Harga, Kg, Total
+    const pita = (warna, kiri, kanan) => {
+      kotak(warna, y, ROW); f(700, 10);
+      teks(kiri, x1, y+14, WARNA.ink); teks(kanan, xT, y+14, WARNA.ink, 'right'); y += ROW;
+    };
+    pita(WARNA.kirim, 'Kiriman', n.kiriman || '-');
+    pita(WARNA.blue, 'Total Waring Yang Datang', `${angkaID(n.waring)||'0'} waring`);
+    kotak(WARNA.head, y, ROW); f(700,10);
+    teks('Keterangan', x1, y+14, WARNA.ink); teks('Harga', xH, y+14, WARNA.ink, 'right');
+    teks('Jumlah kg', xKg, y+14, WARNA.ink, 'right'); teks('Total', xT, y+14, WARNA.ink, 'right'); y += ROW;
+    n.kentang.forEach(r=>{
+      f(400,10); teks(potong(r.ket||'-', xH-60-x1), x1, y+14, WARNA.ink);
+      teks(angkaID(r.harga), xH, y+14, WARNA.ink, 'right'); teks(angkaID(r.kg), xKg, y+14, WARNA.ink, 'right');
+      teks(rp(r.harga*r.kg), xT, y+14, WARNA.ink, 'right');
+      kotak('#e6eaee', y+ROW-1, 1); y += ROW;
+    });
+    pita(WARNA.green, 'TOTAL HARGA KENTANG', rp(h.totalHarga));
+    pita(WARNA.green, 'TOTAL KENTANG', `${angkaID(h.totalKg)||'0'} kg`);
+    pita(WARNA.orange, 'HARGA RATA-RATA / KG', rp(h.rata));
+    y += 14;
+    kotak(WARNA.head, y, ROW); f(700,10); teks('Biaya Lain', x1, y+14, WARNA.ink); teks('Nominal', xT, y+14, WARNA.ink, 'right'); y += ROW;
+    (n.biaya.length ? n.biaya : [{ket:'-', n:0}]).forEach(r=>{
+      f(400,10); teks(potong(r.ket, xT-110-x1), x1, y+14, WARNA.ink); teks(r.n ? rp(r.n) : '', xT, y+14, WARNA.ink, 'right');
+      kotak('#e6eaee', y+ROW-1, 1); y += ROW;
+    });
+    pita(WARNA.green, 'TOTAL BIAYA LAIN', rp(h.totalBiaya));
+    y += 14;
+    pita(WARNA.pink, 'TOTAL SEMUA', rp(h.semua));
+    return y;
+  });
+}
+
+function eksporNotaPNG(id, awalan=''){
+  const n = nota.find(x=>x.id===id); if(!n) return;
+  gambarNota(n).toBlob(blob=>{
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), {href:url, download:`Nota-${noNota(n)}-${tglPanjang(n.tgl).replace(/\//g,'-')}.png`});
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    toast(`${awalan}PNG diunduh: ${a.download}`);
+  }, 'image/png');
+}
+
+// ---------- Buku Kas ----------
+// Kas yang sedang ditampilkan: 'besar' (Buku Kas) atau id user
+state.kas = 'besar';
+function gantiKas(k){
+  if(k==='+'){ route(); return bukaUser(); }   // route() mengembalikan pilihan dropdown ke kas sekarang
+  state.kas = k; state.dari = state.sampai = ''; route();
+}
+function bukaUser(){ $('userNama').value = ''; $('userErr').textContent = ''; $('userPop').classList.add('open'); setTimeout(()=>$('userNama').focus(), 50); }
+function tutupUser(){ $('userPop').classList.remove('open'); }
+function simpanUser(){
+  const nama = $('userNama').value.trim().replace(/\s+/g,' ');
+  if(!nama) return $('userErr').textContent = 'Nama user belum diisi.';
+  if(nama.toLowerCase()==='buku kas' || users.some(u=>u.nama.toLowerCase()===nama.toLowerCase()))
+    return $('userErr').textContent = 'Nama itu sudah dipakai.';
+  const id = 'u' + (Math.max(0, ...users.map(u=>+u.id.slice(1)||0)) + 1);
+  users.push({id, nama});
+  tutupUser(); toast(`User ${nama} ditambahkan`); gantiKas(id);
+}
+addEventListener('keydown', e=>{ if(e.key==='Escape' && $('userPop').classList.contains('open')) tutupUser(); });
+
+function renderKasBesar(){
+  const list = tx.filter(t=>t.kas===state.kas);
+  const {masuk, keluar} = totals(list);
+  $('view').innerHTML = `
+    <div class="hero"><div class="hero-top"><select class="kas-pick" aria-label="Pilih saldo" onchange="gantiKas(this.value)">
+      ${['besar', ...users.map(u=>u.id)].map(k=>`<option value="${k}"${k===state.kas?' selected':''}>Saldo ${esc(namaKas(k))}</option>`).join('')}
+      <option value="+">+ Tambah user</option>
+      </select><span class="big">${rp(masuk-keluar)}</span></div></div>
+    ${riwayat(list)}`;
+}
+
+// ---------- Pengaturan ----------
+const VERSI = '1.0.0';   // naikkan bersama version.json setiap rilis
+// Aplikasi asli dibuka dari GitHub Pages; di luar itu (claude.ai, file lokal) dianggap pratinjau
+const PAGES_URL = 'https://burhanclaude2314-art.github.io/buku-kas-kentang/';
+const APP_ASLI = location.href.startsWith(PAGES_URL);
+
+// ---------- Penyimpanan otomatis di HP (localStorage) ----------
+const DATA_LS = 'bkk-data';
+function simpanLokal(){
+  try{ localStorage.setItem(DATA_LS, JSON.stringify(dataApp())); }catch(_){}   // pratinjau bisa memblokir storage
+}
+function muatLokal(){
+  try{ const t = localStorage.getItem(DATA_LS); return !!t && terapkanData(JSON.parse(t)); }catch(_){ return false; }
+}
+addEventListener('pagehide', simpanLokal);
+
+// ---------- Layar penuh: sembunyikan status bar & tombol navigasi HP ----------
+// Dipasang ke layar utama (Tambahkan ke layar utama) → manifest "fullscreen" langsung tanpa bar.
+// Dibuka di browser biasa → browser hanya mengizinkan layar penuh setelah sentuhan, jadi diminta di sentuhan pertama
+// (dan lagi setelah pengguna keluar dari layar penuh, misalnya dengan usap tepi layar).
+function masukLayarPenuh(){
+  const el = document.documentElement;
+  if(document.fullscreenElement || !el.requestFullscreen || matchMedia('(display-mode: fullscreen)').matches) return;
+  el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+}
+if(APP_ASLI) addEventListener('pointerup', masukLayarPenuh);
+state.setBuka = null;   // 'update' | null
+
+function setItem(key, judul, sub, ikon, isi){
+  const buka = state.setBuka === key;
+  return `<div class="set-item">
+    <button type="button" class="set-row" aria-expanded="${buka}" onclick="state.setBuka=state.setBuka==='${key}'?null:'${key}';route()">
+      <span class="set-ic">${ikon}</span>
+      <span class="set-txt"><b>${judul}</b><small>${sub}</small></span>
+      <svg class="chev ${buka?'up':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    ${buka ? `<div class="set-body">${isi()}</div>` : ''}
+  </div>`;
+}
+
+// Baris aksi langsung (tanpa buka-tutup), misalnya Backup yang langsung mengunduh file
+function aksiItem(judul, sub, ikon, onclick){
+  return `<div class="set-item">
+    <button type="button" class="set-row" onclick="${onclick}">
+      <span class="set-ic">${ikon}</span>
+      <span class="set-txt"><b>${judul}</b><small>${sub}</small></span>
+    </button>
+  </div>`;
+}
+
+function renderPengaturan(){
+  const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  $('view').innerHTML = `<div class="set-list">
+    ${aksiItem('Backup', 'Unduh file backup data kas',
+      ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>'), 'unduhBackup()')}
+    ${aksiItem('Pulihkan', 'Buka file backup untuk memulihkan data',
+      ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>'), "$('bkFile').click()")}
+    ${setItem('kunci', 'Kunci API stok', kunciStok() ? 'Sudah diisi' : 'Belum diisi',
+      ic('<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M16 7l3 3M18 5l2 2"/>'), isiKunci)}
+    ${setItem('update', 'Cek update', `Versi ${VERSI}`,
+      ic('<path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/>'), isiUpdate)}
+  </div>`;
+}
+
+// Backup: unduh file JSON bernama BackupBukuKas-DD-MM-YYYY-JJ.MM.json
+const pad2 = n => String(n).padStart(2,'0');
+function namaFileBackup(d = new Date()){
+  // Jam pakai titik (14.38) karena titik dua tidak boleh dipakai di nama file Windows/Android
+  return `BackupBukuKas-${pad2(d.getDate())}-${pad2(d.getMonth()+1)}-${d.getFullYear()}-${pad2(d.getHours())}.${pad2(d.getMinutes())}.json`;
+}
+// Format data sama untuk file backup dan penyimpanan otomatis di HP ('buku-kas-kus' = kode tetap, jangan diganti)
+const dataApp = () => ({app:'buku-kas-kus', versi:VERSI, dibuat:new Date().toISOString(), users, tx, bon, nota});
+function unduhBackup(){
+  const teks = JSON.stringify(dataApp(), null, 2);
+  const url = URL.createObjectURL(new Blob([teks], {type:'application/json'}));
+  const a = Object.assign(document.createElement('a'), {href:url, download:namaFileBackup()});
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  toast(`Backup diunduh: ${a.download}`);
+}
+async function bacaFileBackup(input){
+  const f = input.files[0]; input.value = '';   // dikosongkan agar file yang sama bisa dipilih lagi
+  if(f) pulihkanBackup(await f.text());
+}
+function pulihkanBackup(teks){
+  let d;
+  try{ d = JSON.parse(teks); }catch(_){ return toast('File backup tidak valid.'); }
+  if(!terapkanData(d)) return toast('Ini bukan file backup Buku Kas - Kentang.');
+  simpanLokal(); toast(`Dipulihkan: ${tx.length} transaksi`); route();
+}
+// Pasang data dari backup / penyimpanan HP. Mengembalikan false bila formatnya bukan milik aplikasi ini.
+function terapkanData(d){
+  if(d?.app!=='buku-kas-kus' || !Array.isArray(d.tx)) return false;
+  // Backup lama tanpa daftar user: hanya transaksi Buku Kas yang dipakai
+  users = Array.isArray(d.users) ? d.users.filter(u=>u && u.id && u.nama) : [];
+  const kasAda = new Set(['besar', ...users.map(u=>u.id)]);
+  tx = d.tx.filter(t=>kasAda.has(t.kas)); seq = Math.max(seq, ...tx.map(t=>t.id));
+  if(!kasAda.has(state.kas)) state.kas = 'besar';
+  bon = typeof d.bon === 'string' ? d.bon : '';
+  nota = Array.isArray(d.nota) ? d.nota.filter(n=>n && n.id && n.tgl && (Array.isArray(n.items) || Array.isArray(n.kentang))).map(rapikanNota) : [];
+  notaSeq = Math.max(0, ...nota.map(n=>n.id));
+  state.draft = {};
+  return true;
+}
+
+// Kunci API stok: diketik sekali, disimpan hanya di HP ini
+function isiKunci(){
+  return `<input type="password" id="kunciIn" placeholder="${kunciStok() ? '•••••• (tersimpan)' : 'Tempel kunci API di sini'}" autocomplete="off" aria-label="Kunci API stok">
+    <p class="err" id="kunciErr"></p>
+    <div style="display:flex;gap:6px"><button type="button" class="btn sm" onclick="simpanKunci()">Simpan</button>
+      ${kunciStok() ? '<button type="button" class="btn ghost sm" onclick="hapusKunci()">Hapus</button>' : ''}</div>
+    <p class="set-note">Kunci hanya tersimpan di HP ini dan tidak ikut di file backup.</p>`;
+}
+function simpanKunci(){
+  const k = $('kunciIn').value.trim();
+  if(!k) return $('kunciErr').textContent = 'Kunci belum diisi.';
+  try{ localStorage.setItem(KUNCI_LS, k); }catch(_){ return $('kunciErr').textContent = 'HP ini menolak menyimpan data.'; }
+  state.stok = {status:'awal', data:null, pesan:''};   // muat ulang stok saat Dashboard dibuka
+  toast('Kunci API disimpan'); route();
+}
+function hapusKunci(){
+  try{ localStorage.removeItem(KUNCI_LS); }catch(_){}
+  state.stok = {status:'awal', data:null, pesan:''}; toast('Kunci API dihapus'); route();
+}
+
+// Cek update: bandingkan VERSI dengan version.json di GitHub Pages
+const versiLebihBaru = (a, b) => {   // true bila a > b, contoh '1.0.10' > '1.0.9'
+  const x = a.split('.').map(Number), y = b.split('.').map(Number);
+  for(let i=0; i<3; i++){ if((x[i]||0) !== (y[i]||0)) return (x[i]||0) > (y[i]||0); }
+  return false;
+};
+function isiUpdate(){
+  return `<div class="set-ver"><span>Versi terpasang</span><b>${VERSI}</b></div>
+    <button type="button" class="btn sm" onclick="cekUpdate(this)">Cek update</button>
+    <p class="set-note" id="updHasil"></p>`;
+}
+async function cekUpdate(btn){
+  btn.disabled = true; btn.textContent = 'Memeriksa…';
+  const hasil = $('updHasil');
+  try{
+    const r = await fetch(PAGES_URL + 'version.json?t=' + Date.now(), {cache:'no-store'});
+    const v = await r.json();
+    if(!versiLebihBaru(String(v.versi||''), VERSI)){
+      hasil.textContent = `Sudah versi terbaru (${VERSI}).`;
+    } else {
+      hasil.innerHTML = `Versi ${esc(v.versi)} tersedia.${v.catatan ? ' ' + esc(v.catatan) : ''}`;
+      btn.textContent = 'Update sekarang'; btn.disabled = false; btn.onclick = pasangUpdate; return;
+    }
+  }catch(_){
+    hasil.textContent = 'Tidak bisa memeriksa update (tidak ada internet, atau dibuka dari pratinjau).';
+  }
+  btn.disabled = false; btn.textContent = 'Cek update';
+}
+// Data sudah tersimpan di HP, jadi memuat ulang halaman tidak menghapus apa pun
+async function pasangUpdate(){
+  simpanLokal();
+  if(!APP_ASLI){ window.open(PAGES_URL, '_blank'); return; }   // pratinjau: buka aplikasi asli
+  try{ await fetch(PAGES_URL + 'index.html', {cache:'reload'}); }catch(_){}
+  location.reload();
+}
+
+// ---------- Input transaksi langsung (per kas, default 3 baris) ----------
+// Draft disimpan per kas supaya isian tidak hilang saat ganti filter / pindah user.
+const BARIS_AWAL = 3;
+const barisKosong = () => ({ket:'', masuk:'', keluar:''});
+state.draft = {}; state.tgl = {};
+const draftOf = kas => state.draft[kas] ??= Array.from({length:BARIS_AWAL}, barisKosong);
+const angka = s => Number(String(s).replace(/\D/g,''));
+
+function entryForm(kas){
+  return `<div class="entry" data-kas="${kas}">
+    <div class="entry-head"><h3>Transaksi baru</h3>${dateField('tgl:'+kas, 'Tanggal transaksi')}</div>
+    <div class="erow ehead"><span>Keterangan</span><span class="in">Masuk</span><span class="out">Keluar</span><span></span></div>
+    ${draftOf(kas).map((r,i)=>`<div class="erow" data-i="${i}">
+      <input data-f="ket" value="${esc(r.ket)}" aria-label="Keterangan baris ${i+1}">
+      <input data-f="masuk" class="nom in" inputmode="numeric" value="${r.masuk}" aria-label="Masuk baris ${i+1}">
+      <input data-f="keluar" class="nom out" inputmode="numeric" value="${r.keluar}" aria-label="Keluar baris ${i+1}">
+      <button type="button" class="rm" data-act="hapus-baris" title="Hapus baris">×</button>
+    </div>`).join('')}
+    <div class="err" id="entryErr"></div>
+    <div class="entry-foot">
+      <button type="button" class="btn ghost sm" data-act="tambah-baris">+ Tambah baris</button>
+      <button type="button" class="btn sm" data-act="simpan">Simpan</button>
+    </div></div>`;
+}
+
+$('device').addEventListener('input', e=>{
+  const box = e.target.closest('.entry'); if(!box) return;
+  const kas = box.dataset.kas, f = e.target.dataset.f;
+  if(f==='masuk' || f==='keluar'){ const n = e.target.value.replace(/\D/g,''); e.target.value = n ? Number(n).toLocaleString('id-ID') : ''; }
+  draftOf(kas)[+e.target.closest('.erow').dataset.i][f] = e.target.value;
+});
+$('device').addEventListener('click', e=>{
+  const btn = e.target.closest('[data-act]'); const box = btn?.closest('.entry'); if(!box) return;
+  const kas = box.dataset.kas, rows = draftOf(kas), i = +btn.closest('.erow')?.dataset.i;
+  switch(btn.dataset.act){
+    case 'hapus-baris': rows.splice(i,1); if(!rows.length) rows.push(barisKosong()); route(); break;
+    case 'tambah-baris':
+      rows.push(barisKosong()); route();
+      [...document.querySelectorAll('.entry .erow [data-f="ket"]')].pop()?.focus(); break;
+    case 'simpan': kas==='nota' ? simpanNota() : simpanBaris(kas); break;
+  }
+});
+
+function simpanBaris(kas){
+  const rows = draftOf(kas), err = m => { $('entryErr').textContent = m; };
+  const terisi = rows.map((r,i)=>({...r, no:i+1})).filter(r=>r.ket.trim() || r.masuk || r.keluar);
+  if(!terisi.length) return err('Isi minimal satu baris.');
+  // Semua baris dicek dulu; kalau ada yang salah, tidak ada yang disimpan.
+  let s = saldo(kas); const baru = [];
+  for(const r of terisi){
+    const m = angka(r.masuk), k = angka(r.keluar);
+    if(m && k) return err(`Baris ${r.no}: isi Masuk atau Keluar saja, jangan keduanya.`);
+    if(!m && !k) return err(`Baris ${r.no}: nominal Masuk/Keluar belum diisi.`);
+    const jenis = m ? 'masuk' : 'keluar', n = m || k;
+    s += m ? n : -n;
+    if(s < 0) return err(`Baris ${r.no}: saldo ${namaKas(kas)} tidak cukup.`);
+    baru.push({id:++seq, tgl:state.tgl[kas]||today, kas, jenis, kat:'',
+      ket:r.ket.trim() || (m ? 'Pemasukan' : 'Pengeluaran'), nominal:n});
+  }
+  tx.push(...baru);
+  delete state.draft[kas];
+  tutupPop();
+  toast(`${baru.length} transaksi tersimpan`); route();
+}
+
+// Hapus selalu lewat konfirmasi (dialog sendiri, karena confirm() bawaan browser diblokir di preview)
+// Dialog konfirmasi umum: dipakai untuk hapus transaksi dan hapus nota
+let saatYa = null;
+function konfirmasi(judul, detail, catatan, onYa){
+  $('cfTitle').textContent = judul; $('cfDetail').innerHTML = detail; $('cfNote').textContent = catatan;
+  saatYa = onYa;
+  $('confirm').classList.add('open');
+  $('cfNo').focus();
+}
+function hapus(id){
+  const t = tx.find(x=>x.id===id); if(!t) return;
+  konfirmasi('Hapus transaksi ini?',
+    `<b>${esc(t.ket||t.kat)}</b><br>${tglID(t.tgl)} · ${esc(namaKas(t.kas))}<br>
+    <span class="amt ${t.jenis==='masuk'?'in':'out'}">${t.jenis==='masuk'?'+':'−'}${rp(t.nominal)}</span>`,
+    'Transaksi yang dihapus tidak bisa dikembalikan dan saldo akan dihitung ulang.',
+    ()=>{ tx = tx.filter(x=>x.id!==id); toast('Transaksi dihapus'); });
+}
+function tutupKonfirmasi(){ $('confirm').classList.remove('open'); saatYa = null; }
+$('cfNo').onclick = tutupKonfirmasi;
+$('confirm').onclick = e=>{ if(e.target.id==='confirm') tutupKonfirmasi(); };
+addEventListener('keydown', e=>{ if(e.key==='Escape' && saatYa) tutupKonfirmasi(); });
+$('cfYes').onclick = ()=>{ const f = saatYa; tutupKonfirmasi(); f?.(); route(); };
+// ---------- Kalender buatan sendiri ----------
+// Kalender bawaan browser tidak bisa dibuka lewat skrip di dalam iframe artifact,
+// jadi kotak tanggal adalah tombol biasa yang membuka kalender ini.
+// key: 'dari' | 'sampai' | 'tgl:<kas>'
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const getTgl = key => key.startsWith('tgl:') ? (state.tgl[key.slice(4)] || today) : state[key];
+const setTgl = (key, v) => { if(key.startsWith('tgl:')) state.tgl[key.slice(4)] = v; else state[key] = v; };
+const tglPanjang = s => `${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}`;
+
+function dateField(key, label){
+  const v = getTgl(key);
+  return `<button type="button" class="datef ${v?'':'kosong'}" aria-label="${label}" onclick="bukaKalender('${key}')">${v ? tglPanjang(v) : 'dd/mm/yyyy'}</button>`;
+}
+
+const cal = { key:null, ym:'' };
+function bukaKalender(key){
+  cal.key = key; cal.ym = (getTgl(key) || today).slice(0,7);
+  gambarKalender(); $('cal').classList.add('open');
+}
+function tutupKalender(){ $('cal').classList.remove('open'); cal.key = null; }
+function geserBulan(d){
+  let [y,m] = cal.ym.split('-').map(Number); m += d;
+  if(m<1){ m=12; y--; } if(m>12){ m=1; y++; }
+  cal.ym = `${y}-${String(m).padStart(2,'0')}`; gambarKalender();
+}
+function gambarKalender(){
+  const [y,m] = cal.ym.split('-').map(Number), sel = getTgl(cal.key);
+  const awal = (new Date(y, m-1, 1).getDay() + 6) % 7;      // Senin = kolom pertama
+  const jml = new Date(y, m, 0).getDate();
+  let sel_ = '';
+  for(let i=0;i<awal;i++) sel_ += '<span></span>';
+  for(let d=1; d<=jml; d++){
+    const s = `${cal.ym}-${String(d).padStart(2,'0')}`;
+    sel_ += `<button type="button" class="${s===sel?'sel':''} ${s===today?'today':''}" onclick="pilihTgl('${s}')">${d}</button>`;
+  }
+  $('calTitle').textContent = `${BULAN[m-1]} ${y}`;
+  $('calGrid').innerHTML = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(h=>`<span class="dow">${h}</span>`).join('') + sel_;
+}
+function pilihTgl(s){ setTgl(cal.key, s); tutupKalender(); route(); }
+$('calPrev').onclick = ()=>geserBulan(-1);
+$('calNext').onclick = ()=>geserBulan(1);
+$('calToday').onclick = ()=>pilihTgl(today);
+$('calCancel').onclick = tutupKalender;
+$('cal').onclick = e=>{ if(e.target.id==='cal') tutupKalender(); };
+addEventListener('keydown', e=>{ if(e.key==='Escape' && cal.key) tutupKalender(); });
+
+function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2200); }
+
+// Aplikasi asli: pakai data tersimpan di HP; pertama kali dibuka mulai kosong (tanpa data contoh)
+if(!muatLokal() && APP_ASLI){ tx = []; nota = []; users = []; bon = ''; notaSeq = 0; }
+fit(); route();
+</script>
+</body>
+</html>
