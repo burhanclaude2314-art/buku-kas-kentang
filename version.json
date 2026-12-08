@@ -1,4 +1,4 @@
 {
-  "versi": "1.0.4",
-  "catatan": "Header tabel Buku Kas tetap di atas saat di-scroll."
+  "versi": "1.0.5",
+  "catatan": "Buku Kas: saldo, filter, dan header tabel tetap di tempat; hanya riwayat yang di-scroll."
 }

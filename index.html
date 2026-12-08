@@ -225,6 +225,13 @@
     color:#fff;font:inherit;font-size:24px;line-height:1;box-shadow:0 6px 16px #0f766e66;cursor:pointer;display:none;z-index:4}
   .ada-fab .fab{display:grid;place-items:center}
   .ada-fab .content{padding-bottom:112px}
+  /* Buku Kas: kartu saldo, judul riwayat, filter, dan header tabel beku; hanya isi tabel yang di-scroll */
+  .content.kas,.ada-fab .content.kas{overflow:hidden;display:flex;flex-direction:column;padding-bottom:58px}
+  .content.kas .hero{flex:none}
+  .content.kas .rw{flex:1;min-height:0;display:flex;flex-direction:column}
+  .content.kas .rw-head,.content.kas .rw-filter{flex:none}
+  .rw-scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding-bottom:52px}   /* ruang untuk tombol + */
+  .rw-scroll::-webkit-scrollbar{display:none}
   .pop{position:absolute;inset:0;background:#0f1f2a80;display:none;align-items:center;justify-content:center;padding:14px;z-index:6}
   .pop.open{display:flex}
   .pop-box{position:relative;width:100%;box-shadow:0 12px 30px #0004;border-radius:14px;max-height:100%;overflow-y:auto;background:var(--panel)}
@@ -262,7 +269,7 @@
   .buku th,.buku td{padding:5px 3px;border-top:1px solid var(--line);text-align:center;vertical-align:middle}
   .buku th{background:var(--bg);font-weight:600;color:var(--muted)}
   /* Header tabel membeku di atas saat riwayat di-scroll */
-  .buku thead th{position:sticky;top:-10px;z-index:2;box-shadow:inset 0 -1px 0 var(--line)}
+  .buku thead th{position:sticky;top:0;z-index:2;box-shadow:inset 0 -1px 0 var(--line)}
   .buku th.in,.buku td.in{color:var(--in)} .buku th.out,.buku td.out{color:var(--out)}
   .buku td.ket{text-align:left;padding-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .buku td.num{font-variant-numeric:tabular-nums;font-weight:600}
@@ -461,6 +468,7 @@ function route(){
   simpanLokal();
   current = views[location.hash.slice(1)] ? location.hash.slice(1) : 'dashboard';
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active', a.dataset.v===current));
+  $('view').classList.toggle('kas', current==='buku-kas');   // Buku Kas: saldo, filter, header tetap; hanya baris tabel scroll
   views[current][1]();
   // Tombol + melayang di Buku Kas dan Nota; isi pop-up ikut digambar ulang bila sedang terbuka
   const adaFab = current==='buku-kas' || current==='nota';
@@ -519,7 +527,7 @@ function riwayat(list){
       ${dateField('sampai', 'Sampai tanggal')}
       ${adaFilter?`<button type="button" class="rw-reset" onclick="state.dari=state.sampai='';route()">Reset</button>`:''}
     </div>
-    <table class="buku">
+    <div class="rw-scroll"><table class="buku">
       <colgroup><col style="width:58px"><col><col style="width:67px"><col style="width:67px"><col style="width:30px"></colgroup>
       <thead><tr><th>Tanggal</th><th>Keterangan</th><th class="in">Masuk</th><th class="out">Keluar</th><th>Aksi</th></tr></thead>
       <tbody>${rows.length ? rows.map(t=>`<tr>
@@ -530,7 +538,7 @@ function riwayat(list){
         <td class="aksi"><button class="del" title="Hapus" onclick="hapus(${t.id})">×</button></td></tr>`).join('')
         : `<tr><td colspan="5" class="empty">Tidak ada transaksi${adaFilter?' pada tanggal ini':''}.</td></tr>`}</tbody>
       <tfoot><tr><td colspan="2">Jumlah</td><td class="num in">${angkaID(masuk)||'0'}</td><td class="num out">${angkaID(keluar)||'0'}</td><td></td></tr></tfoot>
-    </table></div>`;
+    </table></div></div>`;
 }
 
 // ---------- Dashboard ----------
@@ -1002,6 +1010,7 @@ function simpanUser(){
 addEventListener('keydown', e=>{ if(e.key==='Escape' && $('userPop').classList.contains('open')) tutupUser(); });
 
 function renderKasBesar(){
+  const posLama = document.querySelector('.rw-scroll')?.scrollTop || 0;
   const list = tx.filter(t=>t.kas===state.kas);
   const {masuk, keluar} = totals(list);
   $('view').innerHTML = `
@@ -1010,10 +1019,11 @@ function renderKasBesar(){
       <option value="+">+ Tambah user</option>
       </select><span class="big">${rp(masuk-keluar)}</span></div></div>
     ${riwayat(list)}`;
+  const sc = document.querySelector('.rw-scroll'); if(sc) sc.scrollTop = posLama;
 }
 
 // ---------- Pengaturan ----------
-const VERSI = '1.0.4';   // naikkan bersama version.json setiap rilis
+const VERSI = '1.0.5';   // naikkan bersama version.json setiap rilis
 // Aplikasi asli dibuka dari GitHub Pages; di luar itu (claude.ai, file lokal) dianggap pratinjau
 const PAGES_URL = 'https://burhanclaude2314-art.github.io/buku-kas-kentang/';
 const APP_ASLI = location.href.startsWith(PAGES_URL);
