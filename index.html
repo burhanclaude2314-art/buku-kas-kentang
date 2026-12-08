@@ -1011,11 +1011,10 @@ function renderKasBesar(){
 }
 
 // ---------- Pengaturan ----------
-const VERSI = '1.0.1';   // naikkan bersama version.json setiap rilis
+const VERSI = '1.0.2';   // naikkan bersama version.json setiap rilis
 // Aplikasi asli dibuka dari GitHub Pages; di luar itu (claude.ai, file lokal) dianggap pratinjau
 const PAGES_URL = 'https://burhanclaude2314-art.github.io/buku-kas-kentang/';
 const APP_ASLI = location.href.startsWith(PAGES_URL);
-const APK_URL = 'https://github.com/burhanclaude2314-art/buku-kas-kentang/releases/download/apk/BukuKasKentang.apk';
 
 // ---------- Penyimpanan otomatis di HP (localStorage) ----------
 const DATA_LS = 'bkk-data';
@@ -1068,8 +1067,6 @@ function renderPengaturan(){
       ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>'), 'unduhBackup()')}
     ${aksiItem('Pulihkan', 'Buka file backup untuk memulihkan data',
       ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>'), "$('bkFile').click()")}
-    ${window.Android ? '' : aksiItem('Aplikasi Android (APK)', 'Unduh dan pasang aplikasi di HP Android',
-      ic('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'), `window.open(APK_URL, '_blank')`)}
     ${setItem('kunci', 'Kunci API stok', kunciStok() ? 'Sudah diisi' : 'Belum diisi',
       ic('<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M16 7l3 3M18 5l2 2"/>'), isiKunci)}
     ${setItem('update', 'Cek update', `Versi ${VERSI}`,
