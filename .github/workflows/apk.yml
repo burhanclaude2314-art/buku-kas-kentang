@@ -21,12 +21,14 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Cek kunci tanda tangan
+        id: kunci
         run: |
           if [ -z "$KS_BASE64" ] || [ -z "$KS_PASS" ]; then
-            echo "::error::Secret KS_BASE64 dan KS_PASS belum diisi (Settings → Secrets and variables → Actions)."
-            exit 1
+            echo "ada=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$KS_BASE64" | base64 -d > "$RUNNER_TEMP/bukukas.p12"
+            echo "ada=true" >> "$GITHUB_OUTPUT"
           fi
-          echo "$KS_BASE64" | base64 -d > "$RUNNER_TEMP/bukukas.p12"
 
       - uses: actions/setup-java@v4
         with:
@@ -37,7 +39,16 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      # Tanpa secret: tetap uji kompilasi (APK debug, tidak diunggah), lalu gagal dengan pesan jelas
+      - name: Uji kompilasi (secret belum diisi)
+        if: steps.kunci.outputs.ada != 'true'
+        run: |
+          gradle -p android assembleDebug --no-daemon
+          echo "::error::Kompilasi berhasil, tapi secret KS_BASE64 dan KS_PASS belum diisi, jadi APK belum diunggah."
+          exit 1
+
       - name: Build APK release
+        if: steps.kunci.outputs.ada == 'true'
         env:
           KS_PATH: ${{ runner.temp }}/bukukas.p12
           VERSION_CODE: ${{ github.run_number }}
@@ -45,6 +56,7 @@ jobs:
         run: gradle -p android assembleRelease --no-daemon
 
       - name: Unggah ke Releases
+        if: steps.kunci.outputs.ada == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
