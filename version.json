@@ -1,4 +1,4 @@
 {
-  "versi": "1.0.3",
-  "catatan": "Huruf sedikit lebih besar; status bar HP tetap tampil."
+  "versi": "1.0.4",
+  "catatan": "Header tabel Buku Kas tetap di atas saat di-scroll."
 }
