@@ -120,6 +120,7 @@
   .nota-row.akhir span:last-child{grid-column:2 / 4}
   .nota-row.akhir.plus{background:#e7f5ec;color:var(--in)}
   .nota-row.akhir.minus{background:#fdece4;color:var(--out)}
+  .nota-row.akhir.bagi{font-weight:700;margin-top:3px}
   .nota-act{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
   .nota-act .eye{flex:0 0 36px;padding:0;display:grid;place-items:center}
   .nv-img{display:block;width:100%;max-height:70vh;object-fit:contain;border:1px solid var(--line);border-radius:8px}
@@ -677,14 +678,15 @@ const IKON_EDIT = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" s
 const IKON_MATA = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
 
 // TOTAL AKHIR nota custom = jumlah masuk − jumlah keluar (minus ditulis dengan tanda −)
-const totalAkhir = j => (j.masuk < j.keluar ? '−' : '') + (angkaID(Math.abs(j.masuk - j.keluar)) || '0');
+const totalAkhir = (j, bagi = 1) => (j.masuk < j.keluar ? '−' : '') + (angkaID(Math.abs(j.masuk - j.keluar) / bagi) || '0');
 function kartuCustom(n){
   const j = jumlahNota(n);
   return `<div class="nota-row head"><span>Keterangan</span><span class="in">Masuk</span><span class="out">Keluar</span></div>
     ${n.items.map(i=>`<div class="nota-row"><span>${esc(i.ket)}</span>
       <span class="in">${i.jenis==='masuk'?angkaID(i.n):''}</span><span class="out">${i.jenis!=='masuk'?angkaID(i.n):''}</span></div>`).join('')}
     <div class="nota-row foot"><span>Jumlah</span><span class="in">${angkaID(j.masuk)||'0'}</span><span class="out">${angkaID(j.keluar)||'0'}</span></div>
-    <div class="nota-row akhir ${j.masuk>=j.keluar?'plus':'minus'}"><span>TOTAL AKHIR</span><span class="${j.masuk>=j.keluar?'in':'out'}">${totalAkhir(j)}</span></div>`;
+    <div class="nota-row akhir ${j.masuk>=j.keluar?'plus':'minus'}"><span>TOTAL AKHIR</span><span class="${j.masuk>=j.keluar?'in':'out'}">${totalAkhir(j)}</span></div>
+    <div class="nota-row akhir bagi ${j.masuk>=j.keluar?'plus':'minus'}"><span>Bagi 2</span><span class="${j.masuk>=j.keluar?'in':'out'}">${totalAkhir(j, 2)}</span></div>`;
 }
 function kartuBurhan(n){
   const h = hitungBurhan(n.kentang, n.biaya);
@@ -957,7 +959,7 @@ const gambarNota = n => n.tipe==='burhan' ? gambarBurhan(n) : gambarCustom(n);
 
 function gambarCustom(n){
   const ROW = 22, IN = '#15803d', OUT = '#c2410c', j = jumlahNota(n);
-  return kanvasNota(n, 122 + (n.items.length+3)*ROW + 54, ({W, P, f, teks, potong, kotak}, y)=>{
+  return kanvasNota(n, 122 + (n.items.length+4)*ROW + 62, ({W, P, f, teks, potong, kotak}, y)=>{
     const xK = W-P-6, xM = W-P-86;
     kotak('#f2f4f6', y-14, 20);
     f(600,10); teks('Keterangan', P+6, y, '#6b7684'); teks('Masuk', xM, y, IN, 'right'); teks('Keluar', xK, y, OUT, 'right');
@@ -975,6 +977,10 @@ function gambarCustom(n){
     kotak(plus ? '#e7f5ec' : '#fdece4', y-15, 24);
     f(800,11); teks('TOTAL AKHIR', P+6, y, warna);
     teks(totalAkhir(j), xK, y, warna, 'right');
+    y += ROW + 6;                                                // Bagi 2 = TOTAL AKHIR ÷ 2
+    kotak(plus ? '#e7f5ec' : '#fdece4', y-15, 24);
+    f(700,11); teks('Bagi 2', P+6, y, warna);
+    teks(totalAkhir(j, 2), xK, y, warna, 'right');
     return y;
   });
 }
@@ -1160,7 +1166,7 @@ function renderKasBesar(){
 }
 
 // ---------- Pengaturan ----------
-const VERSI = '1.0.8';   // naikkan bersama version.json setiap rilis
+const VERSI = '1.0.9';   // naikkan bersama version.json setiap rilis
 // Aplikasi asli dibuka dari GitHub Pages; di luar itu (claude.ai, file lokal) dianggap pratinjau
 const PAGES_URL = 'https://burhanclaude2314-art.github.io/buku-kas-kentang/';
 const APP_ASLI = location.href.startsWith(PAGES_URL);
